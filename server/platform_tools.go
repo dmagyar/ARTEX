@@ -202,13 +202,13 @@ func (s *Server) toolCreateCustomTool() actool.CoreTool {
 			_ = json.Unmarshal(in, &a)
 			a.Key = strings.TrimSpace(a.Key)
 			if !reToolKey.MatchString(a.Key) {
-				return actool.Errorf("key 需小写字母开头，仅含小写字母/数字/下划线"), nil
+				return actool.Errorf("key must start with a lowercase letter and contain only lowercase letters/digits/underscores"), nil
 			}
 			if a.Kind != "shell" && a.Kind != "command" && a.Kind != "script" && a.Kind != "http" {
 				return actool.Errorf("kind 需为 shell / command / script / http"), nil
 			}
 			if a.Kind == "http" && !hasSchemaProps(a.Schema) {
-				return actool.Errorf("http 工具必须提供参数 JSON Schema(不能留空)"), nil
+				return actool.Errorf("http tools must provide a parameter JSON Schema (cannot be empty)"), nil
 			}
 			if exist, _ := s.m.pg.GetTool(a.Key); exist != nil {
 				return actool.Errorf("该 key 已存在: " + a.Key), nil
@@ -234,7 +234,7 @@ func (s *Server) toolUpdateCustomTool() actool.CoreTool {
 				return actool.Errorf("kind 需为 shell / command / script / http"), nil
 			}
 			if a.Kind == "http" && !hasSchemaProps(a.Schema) {
-				return actool.Errorf("http 工具必须提供参数 JSON Schema(不能留空)"), nil
+				return actool.Errorf("http tools must provide a parameter JSON Schema (cannot be empty)"), nil
 			}
 			if err := s.m.pg.UpdateCustomTool(toDBTool(a)); err != nil {
 				return actool.Errorf(err.Error()), nil

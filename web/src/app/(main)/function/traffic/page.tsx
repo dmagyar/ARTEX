@@ -796,7 +796,7 @@ export default function TrafficPage() {
                 <>
                   Will permanently delete <span className="font-semibold tabular-nums">{selectedHosts.length}</span> targets (
                   <span className="font-mono">
-                    {selectedHosts.slice(0, 3).join("、")}
+                    {selectedHosts.slice(0, 3).join(", ")}
                     {selectedHosts.length > 3 ? "…" : ""}
                   </span>
                   ) All traffic records (including original request/response); this action cannot be undone.

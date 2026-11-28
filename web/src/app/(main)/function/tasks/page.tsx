@@ -151,7 +151,7 @@ const UPLOAD_MARKER = "[Upload File (Absolute Path)]";
 // Read/Bash-friendly manifest — the worker opens them by path. Keeps one marked block:
 // first upload adds the header, later uploads append bullets under it.
 function appendUploads(desc: string, atts: ChatAttachment[]): string {
-  const bullets = atts.map((a) => `- ${a.abs ?? a.path}（${fmtBytes(a.size)}）`).join("\n");
+  const bullets = atts.map((a) => `- ${a.abs ?? a.path} (${fmtBytes(a.size)})`).join("\n");
   if (desc.includes(UPLOAD_MARKER)) {
     return `${desc.replace(/\s*$/, "")}\n${bullets}\n`;
   }
@@ -636,7 +636,7 @@ export default function TasksPage() {
           total.files_deleted = total.files_deleted || r.files_deleted;
           total.findings_deleted += r.findings_deleted;
           total.llm_records_deleted += r.llm_records_deleted;
-          if (r.cleanup_warning) warnings.push(`#${id}：${r.cleanup_warning}`);
+          if (r.cleanup_warning) warnings.push(`#${id}: ${r.cleanup_warning}`);
           deleted.push(id);
         } catch (e) {
           failed.push({ id, message: (e as Error).message });
@@ -661,8 +661,8 @@ export default function TasksPage() {
       if (failed.length > 0) {
         const head = failed
           .slice(0, 3)
-          .map((f) => `#${f.id}（${f.message}）`)
-          .join("；");
+          .map((f) => `#${f.id} (${f.message})`)
+          .join("; ");
         toast.error(`${failed.length} Failed to delete tasks: ${head}${failed.length > 3 ? " etc." : ""}`);
       }
       load();
@@ -695,7 +695,7 @@ export default function TasksPage() {
         `${failed.length} tasks cannot be archived: ${failed
           .slice(0, 3)
           .map((item) => `#${item.id} (${item.error || "Status changed"}) `)
-          .join("；")}`,
+          .join("; ")}`,
       );
     }
     setSelectedIds(new Set());
@@ -727,7 +727,7 @@ export default function TasksPage() {
           const details = failed
             .slice(0, 3)
             .map((item) => `#${item.id} (${item.error || "Status changed"}) `)
-            .join("；");
+            .join("; ");
           toast.error(`${failed.length} tasks operation failed: ${details}${failed.length > 3 ? " etc." : ""}`);
         }
         lastRef.current = "";
@@ -764,7 +764,7 @@ export default function TasksPage() {
           const details = failed
             .slice(0, 3)
             .map((item) => `#${item.id} (${item.error || "Task no longer exists"}) `)
-            .join("；");
+            .join("; ");
           toast.error(`${failed.length} tasks could not be moved: ${details}${failed.length > 3 ? " etc." : ""}`);
         }
         refreshCategoriesAndTasks();
@@ -2178,11 +2178,11 @@ function DeleteTaskDialog({
           <AlertDialogDescription className="break-words">
             {task.description ? (
               <>
-                「
+                "
                 <span className="break-all">
                   {task.description.length > 80 ? `${task.description.slice(0, 80)}…` : task.description}
                 </span>
-                」
+                "
               </>
             ) : (
               "This task"
@@ -2570,7 +2570,7 @@ function companyScopeSummary(company: Company): string {
   if (rows.length === 0) return "Asset scope not configured";
   const preview = rows.slice(0, 3).map((row) => {
     const value = row.raw || row.value || row.domain || row.net || "";
-    return `${COMPANY_SCOPE_LABELS[row.kind] ?? row.kind}：${value}`;
+    return `${COMPANY_SCOPE_LABELS[row.kind] ?? row.kind}: ${value}`;
   });
   return `${preview.join(" · ")}${rows.length > preview.length ? ` · Other ${rows.length - preview.length} items` : ""}`;
 }

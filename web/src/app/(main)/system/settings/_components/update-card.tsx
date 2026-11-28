@@ -270,7 +270,7 @@ export function UpdateCard() {
             Docker Only replaces the program itself, does not update toolchains such as playwright / nmap in the image, and
             <span className="font-mono"> docker compose up -d </span>
             Rebuilding the container reverts to the image's default version. To upgrade the image together, please execute
-            <span className="font-mono"> docker compose pull artex &amp;&amp; docker compose up -d artex</span>。
+            <span className="font-mono"> docker compose pull artex &amp;&amp; docker compose up -d artex</span>.
           </p>
         )}
 

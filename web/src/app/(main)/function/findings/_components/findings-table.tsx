@@ -308,7 +308,7 @@ export function FindingsTable({
                           <AlertDialogHeader>
                             <AlertDialogTitle>Confirm deletion of this vulnerability?</AlertDialogTitle>
                             <AlertDialogDescription className="break-words">
-                              「
+                              "
                               <span className="break-all">
                                 {f.name || f.vulnclass || f.summary || `#${f.finding_id}`}
                               </span>
