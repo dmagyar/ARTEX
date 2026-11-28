@@ -12,28 +12,33 @@ import (
 	"time"
 )
 
-// webhookChannel 是通用 Webhook 适配器：用户自定 URL、方法、请求头与 JSON 模板。
-// 它的存在让本功能不必为 Slack / Mattermost / Discord / 自建系统各写一个实现——
-// 那些平台都能被一个可配模板覆盖。
+// webhookChannel is the general Webhook adapter: users define the URL, method, request
+// headers and JSON template themselves. Its existence means this feature doesn't need a
+// separate implementation for each of Slack / Mattermost / Discord / self-hosted systems —
+// all those platforms can be covered by one configurable template.
 type webhookChannel struct{}
 
 func (webhookChannel) Kind() string { return KindWebhook }
 
-// 通用 Webhook 没有官方限制，返回 0 表示默认不限流，由使用者按对端能力自定。
+// The general Webhook has no official limit, so returning 0 means no rate limiting by
+// default; users set it per the peer's capacity.
 func (webhookChannel) DefaultRatePerMin() int { return 0 }
 
-// 掩码 url 与 headers：目标地址本身常带 token，自定义头里通常放着鉴权凭据，
-// 两者都会出现在接口回显里，所以都要挡。
-// 代价是编辑时若想改动其中一个头，需要重新填整组头（掩码值会被解释为「保持原值」）——
-// 这个取舍是刻意的：宁可多填一次，也不把凭据回显到浏览器。
+// Mask url and headers: the target address itself often carries a token, and the custom
+// headers usually hold auth credentials — both appear in the endpoint's echo, so both must
+// be blocked. The cost is that when editing, to change one header you must refill the whole
+// set (a masked value is interpreted as "keep the original") — this trade-off is
+// deliberate: better to fill it in one more time than to echo the credentials to the browser.
 func (webhookChannel) SecretKeys() []string { return []string{"url", "headers"} }
 
-// 目的地是 url。改 url 时必须重新表态 headers —— 否则原始 Authorization 头
-// 会被原样发到新地址，这正是掩码绕过的主路径。
+// The destination is url. Changing url requires re-declaring headers — otherwise the
+// original Authorization header is sent verbatim to the new address, which is exactly the
+// main masking-bypass route.
 func (webhookChannel) DestinationKeys() []string { return []string{"url"} }
 
-// webhookDefaultTemplate 是未填模板时的兜底请求体：一个直白的 JSON 结构，
-// 覆盖绝大多数「收一条 JSON 入库」的自建接收端。
+// webhookDefaultTemplate is the fallback request body when no template is filled: a plain
+// JSON structure that covers the vast majority of self-hosted receivers that "take one
+// JSON and store it".
 const webhookDefaultTemplate = `{
   "title": {{json .Title}},
   "batch": {{.Batch}},
@@ -54,14 +59,14 @@ const webhookDefaultTemplate = `{
   ]
 }`
 
-// webhookTemplateData 是暴露给用户模板的上下文。
+// webhookTemplateData is the context exposed to the user's template.
 type webhookTemplateData struct {
 	Title   string
 	Batch   bool
 	Count   int
 	Items   []webhookItem
 	HomeURL string
-	// SentAt 是本次投递时间（RFC3339），供接收端记录。
+	// SentAt is this delivery's time (RFC3339), for the receiver to record.
 	SentAt string
 }
 
@@ -76,7 +81,7 @@ type webhookItem struct {
 	DetailURL     string
 	FromStatus    string
 	ToStatus      string
-	// StatusLabel 是状态变更的可读描述，如「待处理 → 已修复」；非状态变更时为空。
+	// StatusLabel is a human-readable description of the status change, e.g. "Pending → Fixed"; empty for a non-status-change.
 	StatusLabel string
 }
 
@@ -108,16 +113,18 @@ func (c webhookChannel) Send(ctx context.Context, cfg map[string]any, m Message)
 		method = http.MethodPost
 	}
 
-	// GET 不带请求体：把内容塞进 query 超出模板能力范围，也不符合 GET 语义，
-	// 所以 GET 只适合「命中即触发钩子」这类接收端。
+	// GET carries no request body: stuffing the content into the query is beyond the
+	// template's capability and doesn't match GET semantics, so GET only suits receivers
+	// of the "fire the hook on hit" kind.
 	var payload any
 	if method != http.MethodGet {
 		body, err := renderWebhookBody(cfgString(cfg, "body_template"), m)
 		if err != nil {
 			return 0, Permanent(err)
 		}
-		// 模板渲染出的是字符串形式的 JSON，这里转成 json.RawMessage 原样发出，
-		// 避免二次转义把用户精心构造的结构套进一个 JSON 字符串里。
+		// The template renders JSON as a string; here it's turned into a json.RawMessage
+		// and sent as-is, to avoid double-escaping stuffing the user's carefully built
+		// structure inside a JSON string.
 		if !json.Valid([]byte(body)) {
 			return 0, Permanent(errors.New("Request body template render result is not valid JSON"))
 		}
@@ -126,7 +133,7 @@ func (c webhookChannel) Send(ctx context.Context, cfg map[string]any, m Message)
 
 	headers := cfgMap(cfg, "headers")
 	if ct := cfgString(cfg, "content_type"); ct != "" {
-		// 允许覆盖，但放在 headers 之后应用，保证显式配置优先。
+		// Allow overriding, but applied after headers so the explicit config wins.
 		if headers == nil {
 			headers = map[string]string{}
 		}
@@ -135,12 +142,13 @@ func (c webhookChannel) Send(ctx context.Context, cfg map[string]any, m Message)
 	if _, err := doJSON(ctx, method, cfgString(cfg, "url"), headers, payload); err != nil {
 		return 0, err
 	}
-	// 通用 Webhook 不截断正文（接收端是用户自己的服务，体积由 body_template 决定），
-	// 因此整批都算送达。
+	// The general Webhook doesn't truncate the body (the receiver is the user's own
+	// service, and its size is decided by body_template), so the whole batch counts as
+	// delivered.
 	return len(m.Items), nil
 }
 
-// renderWebhookBody 用用户模板（或默认模板）渲染请求体。
+// renderWebhookBody renders the request body using the user's template (or the default one).
 func renderWebhookBody(tpl string, m Message) (string, error) {
 	if strings.TrimSpace(tpl) == "" {
 		tpl = webhookDefaultTemplate
@@ -156,21 +164,24 @@ func renderWebhookBody(tpl string, m Message) (string, error) {
 	return buf.String(), nil
 }
 
-// parseWebhookTemplate 解析模板。
+// parseWebhookTemplate parses the template.
 //
-// missingkey=zero 让缺失的 map 键渲染成零值而不是报错——但本文件的上下文是结构体，
-// 主要作用是让 .Items 为空时 range 不出错。真正需要防的是 .Items 为 nil。
+// missingkey=zero makes a missing map key render to its zero value rather than erroring —
+// but the context in this file is a struct, so its main effect is to let range not error
+// when .Items is empty. What really needs guarding is .Items being nil.
 func parseWebhookTemplate(tpl string) (*template.Template, error) {
 	return template.New("body").Funcs(webhookTemplateFuncs).Option("missingkey=zero").Parse(tpl)
 }
 
-// webhookTemplateFuncs 是暴露给模板的辅助函数。
+// webhookTemplateFuncs are the helper functions exposed to templates.
 var webhookTemplateFuncs = template.FuncMap{
-	// json 把任意值序列化成 JSON。
+	// json serializes any value to JSON.
 	//
-	// 这个函数不是锦上添花而是必需的：省去它，用户只能写 {{.Title}} 直接插值，
-	// 而漏洞标题里只要有引号或换行，整段请求体就不再是合法 JSON——接收端会
-	// 拒收，且报错信息指向「JSON 解析失败」，完全联想不到是标题里有个引号。
+	// This function isn't a nice-to-have but a necessity: without it users can only write
+	// {{.Title}} with direct interpolation, and if a finding title contains a quote or a
+	// newline, the whole request body is no longer valid JSON — the receiver will reject
+	// it, and the error message points at "JSON parse failure", with no way to connect it
+	// to a quote in the title.
 	"json": func(v any) (string, error) {
 		raw, err := json.Marshal(v)
 		if err != nil {
@@ -178,7 +189,8 @@ var webhookTemplateFuncs = template.FuncMap{
 		}
 		return string(raw), nil
 	},
-	// jsons 用于把 JSON 片段嵌进另一段 JSON 字符串值内部（做一层字符串转义）。
+	// jsons is for embedding a JSON fragment inside another JSON string value (applying a
+	// layer of string escaping).
 	"jsons": func(v any) (string, error) {
 		raw, err := json.Marshal(v)
 		if err != nil {
@@ -188,7 +200,7 @@ var webhookTemplateFuncs = template.FuncMap{
 		if err != nil {
 			return "", err
 		}
-		// 去掉外层引号：调用方自己决定要不要加引号。
+		// Strip the outer quotes: the caller decides whether to add its own quotes.
 		return string(quoted[1 : len(quoted)-1]), nil
 	},
 }

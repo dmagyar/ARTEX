@@ -18,13 +18,16 @@ type goalSpec struct {
 }
 
 // launchTask runs the shared post-creation sequence for a task created via ANY
-// path (HTTP createTask 或 orchestration spawn_task),避免两处复制粘贴:
-//  1. seed 根资产,喂给事件驱动 loop;
-//  2. 可选种子意图,worker 免等首轮 planner 直接开跑;
-//  3. 后台异步做目标分解(发「第 0 轮目标拆解」round + LLM 分解步骤 + 逐条 goal,页面可见),
-//     分解完再 engine.Run —— 引擎在 goal 节点就绪后才启动,避免 planner 抢在 goal 之前跑的竞态。
+// path (HTTP createTask or orchestration spawn_task), so the two places don't copy-paste:
+//  1. seed the root assets that feed the event-driven loop;
+//  2. optional seed intents, so a worker can start without waiting for the first planner round;
+//  3. goal decomposition in the background (the "Round 0 goal breakdown" round + the LLM's
+//     breakdown steps + each goal, all visible on the page), and only then engine.Run — the
+//     engine starts once the goal nodes are ready, avoiding the race where the planner runs
+//     before the goals exist.
 //
-// 异步(goroutine)所以调用方立即返回,两条路径行为一致:秒建任务、后台拆目标。
+// It is async (a goroutine) so the caller returns immediately, and both paths behave alike:
+// the task is created instantly and the goals break down in the background.
 func (s *Server) launchTask(t *Task, seedText string, seedFirstIntent bool) {
 	if !s.engine.beginTaskOperation(t.ID) {
 		return
@@ -346,12 +349,16 @@ func (s *Server) reconcileConcurrency() {
 	}
 }
 
-// reviveTask 让一个已停下的任务重新跑起来:把终态(done/failed/timeout)拉回 running、
-// 解除暂停,并(重)启动引擎循环 + 唤醒。已在 running 且未暂停的任务:只剩 Run 里的一次
-// Notify,近乎无副作用。用于「主 agent set_goals 新增目标」和「重跑 blocked 意图」两处。
+// reviveTask gets a stopped task running again: pulls a terminal state (done/failed/timeout)
+// back to running, lifts the pause, and (re)starts the engine loop + wakes it. For a task
+// already running and unpaused this reduces to one Notify inside Run — almost side-effect
+// free. Used in two places: "the main agent added goals with set_goals" and "rerun blocked
+// intents".
 //
-// 为什么必须显式复活:planner/worker 循环的终态门(engine.go)会吞掉普通 notify——光改
-// 图 + Notify 唤不醒已判完成的任务;重启后终态任务的 goroutine 也可能已不在,故还要 Run。
+// Why the revive has to be explicit: the terminal gate in the planner/worker loops (engine.go)
+// swallows ordinary notify calls — changing the graph plus Notify can't wake a task already
+// judged complete; and after a restart the terminal task's goroutine may no longer exist, so
+// Run is needed too.
 func (s *Server) reviveTask(t *Task) {
 	if t == nil {
 		return

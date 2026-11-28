@@ -17,7 +17,7 @@ import { SearchDialog } from "./sidebar/search-dialog";
 import { ThemeSwitcher } from "./sidebar/theme-switcher";
 import { UpdateBadge } from "./update-badge";
 
-// 任务详情页保持原样：它自带头部/Tabs 与内边距，这里不再叠加全局头部和 padding。
+// The task detail page stays as it is: it brings its own header/tabs and padding, so the global header and padding aren't layered on top here.
 function isFullBleed(pathname: string) {
   const p = (() => {
     try {
@@ -26,8 +26,9 @@ function isFullBleed(pathname: string) {
       return pathname;
     }
   })();
-  // 静态导出开了 trailingSlash，列表页自身的 pathname 是 "/function/tasks/"，
-  // 先去掉尾斜杠再判前缀，否则列表页会被误判成详情页而丢掉全局头部。
+  // The static export enables trailingSlash, so the list page's own pathname is "/function/tasks/".
+  // Strip the trailing slash before the prefix check, otherwise the list page would be mistaken for a
+  // detail page and lose the global header.
   const normalized = p.replace(/\/+$/, "");
   return normalized.startsWith("/function/tasks/");
 }

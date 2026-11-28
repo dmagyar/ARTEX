@@ -9,27 +9,31 @@ import (
 	"strings"
 )
 
-// telegramTextLimit 是 Telegram sendMessage 的 text 字段上限（字符数）。
+// telegramTextLimit is the character limit for Telegram's sendMessage text field.
 const telegramTextLimit = 4096
 
-// telegramChannel 实现 Telegram Bot API。
+// telegramChannel implements the Telegram Bot API.
 //
-// 平台特性：
-//   - 鉴权全部在 URL path 里（/bot<token>/sendMessage），无需加签。
-//   - 用 HTML 解析模式而不是 MarkdownV2：MarkdownV2 要求转义 `_*[]()~`>#+-=|{}.!`
-//     共 18 个字符，漏一个就整条消息被拒；HTML 只需转义 & < > 三个。
-//   - 业务错误同样藏在 HTTP 200 里，靠 ok 字段判断。
+// Platform characteristics:
+//   - Authentication is entirely in the URL path (/bot<token>/sendMessage); no signing needed.
+//   - Uses the HTML parse mode rather than MarkdownV2: MarkdownV2 requires escaping the
+//     18 characters `_*[]()~`>#+-=|{}.!`, and missing one rejects the whole message, while
+//     HTML only needs & < > escaped.
+//   - Business errors likewise hide inside HTTP 200, judged by the ok field.
 type telegramChannel struct{}
 
 func (telegramChannel) Kind() string { return KindTelegram }
 
-// Telegram 单聊约 1 条/秒、群组 20 条/分钟。取保守值。
+// Telegram allows about 1 message/second in private chats and 20/minute in groups. Use a
+// conservative value.
 func (telegramChannel) DefaultRatePerMin() int { return 20 }
 
-// Bot Token 是完整凭据；chat_id 只是收件人，不算秘密（拿到它没有 Token 也发不了消息）。
+// The Bot Token is a full credential; chat_id is only the recipient and isn't a secret
+// (having it without the Token still can't send a message).
 func (telegramChannel) SecretKeys() []string { return []string{"bot_token"} }
 
-// base_url 决定 Token 被发往哪个 API 端点（如自建反代），改它必须重新表态 Token。
+// base_url decides which API endpoint the Token is sent to (such as a self-hosted reverse
+// proxy); changing it requires re-declaring the Token.
 func (telegramChannel) DestinationKeys() []string { return []string{"base_url"} }
 
 func (telegramChannel) Validate(cfg map[string]any) error {
@@ -77,16 +81,18 @@ func (c telegramChannel) Send(ctx context.Context, cfg map[string]any, m Message
 	if res.OK {
 		return kept, nil
 	}
-	// 429 是限流，退避后重试有效；其余（400 参数错、401 token 错、403 被拉黑、
-	// 404 chat 不存在）都是配置问题，重试不会自愈。
+	// 429 is rate limiting, where retrying after backoff works; the rest (400 bad
+	// parameter, 401 bad token, 403 blocked, 404 chat not found) are all configuration
+	// problems that retrying won't fix.
 	if res.ErrorCode == 429 {
 		return 0, fmt.Errorf("Telegram rate-limited: %s", res.Description)
 	}
 	return 0, Permanent(fmt.Errorf("Telegram returned error %d: %s", res.ErrorCode, res.Description))
 }
 
-// telegramEndpoint 拼出 sendMessage 地址。base_url 留空时用官方 API，
-// 非空时用于自建 Bot API 反代（国内网络下的常见需求）。
+// telegramEndpoint builds the sendMessage address. When base_url is left blank it uses
+// the official API; when non-empty it's for a self-hosted Bot API reverse proxy (a common
+// need on domestic networks).
 func telegramEndpoint(cfg map[string]any) (string, error) {
 	base := cfgString(cfg, "base_url")
 	if base == "" {
@@ -97,18 +103,21 @@ func telegramEndpoint(cfg map[string]any) (string, error) {
 	raw := base + "/bot" + token + "/sendMessage"
 	u, err := url.Parse(raw)
 	if err != nil {
-		// 不透传 err：地址里含 Bot Token，且此时连 addr 都不该回显。
+		// Don't pass err through: the address contains the Bot Token, and at this point
+		// even the address shouldn't be echoed back.
 		return "", fmt.Errorf("Failed to build the API address (API address: %s)", redactRequestTarget(base))
 	}
 	return u.String(), nil
 }
 
-// telegramHTML 渲染 HTML 正文，返回正文与实际写入的条目数（见 Channel.Send）。
+// telegramHTML renders the HTML body, returning the body and the number of items actually
+// written (see Channel.Send).
 func telegramHTML(m Message) (string, int) {
 	var b strings.Builder
 	b.WriteString("<b>" + telegramEscape(markdownTitle(m)) + "</b>\n")
 	if m.Batch {
-		// Telegram 的上限是**字符数**，所以打包也按字符计量（runeSize）。
+		// Telegram's limit is on **character count**, so packing is also measured by
+		// characters (runeSize).
 		footer := ""
 		if m.HomeURL != "" {
 			footer = fmt.Sprintf("\n\n<a href=\"%s\">View all in the platform</a>", telegramEscapeAttr(m.HomeURL))
@@ -148,10 +157,11 @@ func telegramHTML(m Message) (string, int) {
 	return TruncateHTML(b.String(), telegramTextLimit), 1
 }
 
-// telegramReservedRunes 预留给消息标题与可能出现的截断提示（按字符计）。
+// telegramReservedRunes reserves room for the message title and a possible truncation
+// notice (measured by characters).
 const telegramReservedRunes = 160
 
-// telegramBatchLine 渲染汇总里的一条（未转义，由调用方统一转义）。
+// telegramBatchLine renders one line of a digest (unescaped; the caller escapes it uniformly).
 func telegramBatchLine(it Item, idx int) string {
 	if a := assetLine(it.Assets, maxAssetsShown); a != "" {
 		return fmt.Sprintf("%d. %s · %s — %s", idx, SeverityLabel(it.Severity), it.Title(), a)
@@ -159,8 +169,9 @@ func telegramBatchLine(it Item, idx int) string {
 	return fmt.Sprintf("%d. %s · %s", idx, SeverityLabel(it.Severity), it.Title())
 }
 
-// telegramBatchTitle 渲染汇总消息的标题行。条数用的是**本条实际包含**的条数，
-// 而不是本批总数——否则读者会以为消息头写的数字就是全部。
+// telegramBatchTitle renders the title line of a digest message. The count uses the
+// number **actually contained in this message**, not the whole batch total — otherwise
+// the reader would think the number in the message header is all there is.
 func telegramBatchTitle(m Message, items []Item, total int) string {
 	title := fmt.Sprintf("Findings summary · %d total", total)
 	if extra := total - len(items); extra > 0 {
@@ -172,9 +183,10 @@ func telegramBatchTitle(m Message, items []Item, total int) string {
 	return title
 }
 
-// telegramEscape 转义 HTML 文本内容。
-// Telegram 只认这三种实体，转义后 &amp; 之类的已有实体会被二次转义——这正是
-// 期望行为：我们要显示的是原始字符，不是让用户注入 HTML。
+// telegramEscape escapes HTML text content. Telegram recognizes only these three
+// entities, so after escaping, pre-existing entities like &amp; get double-escaped — which
+// is the expected behavior: we want to display the raw characters, not let the user inject
+// HTML.
 func telegramEscape(s string) string {
 	s = strings.ReplaceAll(s, "&", "&amp;")
 	s = strings.ReplaceAll(s, "<", "&lt;")
@@ -182,8 +194,9 @@ func telegramEscape(s string) string {
 	return s
 }
 
-// telegramEscapeAttr 转义 HTML 属性值。在文本转义之外还要处理引号——
-// URL 里带引号会提前闭合 href 属性，把后面的内容变成注入点。
+// telegramEscapeAttr escapes an HTML attribute value. Beyond the text escaping it also
+// handles quotes — a quote in the URL would prematurely close the href attribute and turn
+// the following content into an injection point.
 func telegramEscapeAttr(s string) string {
 	s = telegramEscape(s)
 	s = strings.ReplaceAll(s, "\"", "&quot;")

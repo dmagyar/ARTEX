@@ -32,10 +32,10 @@ import { ConfigField, FilterSummary } from "./_components/channel-form";
 import { DeliveryList } from "./_components/delivery-list";
 import { formatBacklog, StatTile } from "./_components/stat-tile";
 
-// 本页只负责编排：加载数据、维护表单状态、调用接口。
-// 字段定义与解析在 _components/channel-fields.ts，控件与过滤摘要在
-// _components/channel-form.tsx，投递记录在 _components/delivery-list.tsx——
-// 拆开是因为它们各自能被单独读懂，而挤在一个文件里时这个页面接近 1100 行。
+// This page only orchestrates: load data, hold form state, call the API.
+// Field definitions and parsing live in _components/channel-fields.ts, controls and the filter summary in
+// _components/channel-form.tsx, delivery records in _components/delivery-list.tsx —
+// split out because each reads on its own, while crammed into one file this page ran close to 1100 lines.
 export default function NotifyPage() {
   const [meta, setMeta] = React.useState<NotificationMeta | null>(null);
   const [channels, setChannels] = React.useState<NotificationChannel[]>([]);
@@ -60,8 +60,8 @@ export default function NotifyPage() {
         setDigestMin(m.digest_interval_min);
       })
       .catch((e) => toast.error("Failed to read push configuration: " + (e as Error).message));
-    // 渠道列表加载失败要报出来：静默失败会显示成「一个渠道都没有」，
-    // 用户会以为配置丢了，比直接报错更让人慌。
+    // A failed channel list load must surface: a silent failure renders as "no channels at all",
+    // and users would assume their configuration was lost — more alarming than an outright error.
     api
       .notifyChannels()
       .then(setChannels)
@@ -86,7 +86,7 @@ export default function NotifyPage() {
 
   function openEdit(ch: NotificationChannel) {
     setEditing(ch);
-    // filter 在后端是 Go 结构体，永远序列化成对象（不会是 null），所以不需要兜底。
+    // filter is a Go struct on the backend and always serializes to an object (never null), so no fallback is needed.
     const f = ch.filter;
     setForm({
       name: ch.name,
@@ -94,8 +94,8 @@ export default function NotifyPage() {
       mode: ch.mode,
       enabled: ch.enabled,
       ratePerMin: String(ch.rate_per_min),
-      // 后端回显的 config 里凭据是掩码值；原样放进表单，提交时原样送回，
-      // 后端据此保留库中原值。
+      // In the config the backend echoes back, credentials are masked values; put them in the form untouched and send them
+      // back untouched on submit, and the backend keeps the stored value on that basis.
       config: { ...ch.config },
       minSeverity: f.min_severity ?? "",
       includeText: (f.vulnclass_include ?? []).join("\n"),
@@ -107,17 +107,17 @@ export default function NotifyPage() {
     setOpen(true);
   }
 
-  // buildConfig 把表单状态转成渠道 config。
+  // buildConfig turns form state into the channel's config.
   //
-  // 唯一的规则，两类值：
-  //   - 掩码值（"__masked__..."）原样送回 → 后端解读为「这个字段没改，保留库中原值」
-  //   - 其余一律按用户输入提交，空串即「清空该字段」
+  // One rule, two kinds of value:
+  //   - a masked value ("__masked__...") goes back untouched → the backend reads it as "this field wasn't changed, keep the stored value"
+  //   - everything else is submitted as the user typed it, with an empty string meaning "clear this field"
   //
-  // 之所以不特殊照顾凭据字段（比如「凭据留空就跳过」），是因为那会让用户**无法清除**
-  // 一个设错的密钥——界面上没有任何操作能表达「我要把它删掉」。现在的规则下，
-  // 清空输入框就等于清空该字段，语义唯一且用户可控。
-  // 掩码值不会出现在输入框里（见 ConfigField），所以「框里有字」永远等于
-  // 「用户主动填的」。
+  // The reason we don't special-case credential fields (say, "leave a credential blank and skip it") is that it would leave the
+  // user **unable to clear** a mistyped key — no action in the UI would express "delete this". Under the current rule,
+  // emptying the input box empties the field, which is a single unambiguous meaning the user controls.
+  // A masked value never appears in the input box (see ConfigField), so "text in the box" always means
+  // "the user typed it".
   function buildConfig(): Record<string, unknown> {
     const defs = CHANNEL_FIELDS[form.kind] ?? [];
     const out: Record<string, unknown> = {};
@@ -203,7 +203,7 @@ export default function NotifyPage() {
       const r = await api.notifyTestChannel(editing.id);
       toast.success(`Test message sent (${r.latency_ms} ms), please confirm in the group`);
     } catch (e) {
-      // 后端把渠道返回的原始错误如实回传，这是排查配置的唯一线索，原样展示。
+      // The backend passes the channel's original error through verbatim; it's the only lead when debugging a configuration, so show it as-is.
       toast.error("Test failed: " + (e as Error).message, { duration: 12000 });
     } finally {
       setTesting(false);
@@ -273,8 +273,8 @@ export default function NotifyPage() {
           </p>
         </div>
         {meta && (
-          // 用 div 而不是 label：Switch 自带 aria-label，外面再套一层 label
-          // 既关联不到任何原生控件，又会让点击文字看起来应该能切换。
+          // A div rather than a label: Switch carries its own aria-label, so wrapping another label around it
+          // associates with no native control while making clicking the text look like it should toggle.
           <div className="flex shrink-0 items-center gap-2 text-sm">
             <span className="text-muted-foreground">Master Switch</span>
             <Switch
@@ -296,7 +296,7 @@ export default function NotifyPage() {
           <StatTile
             label="Longest backlog"
             value={formatBacklog(meta.stats.backlog_age_ms)}
-            // 积压年龄比积压条数有用得多：积压 3 条可以是从 3 秒到 3 小时。
+            // Backlog age is far more useful than backlog count: 3 queued items can mean anything from 3 seconds to 3 hours.
             hint={meta.stats.backlog_age_ms > 5 * 60_000 ? "Push may be stuck" : undefined}
             tone={meta.stats.backlog_age_ms > 5 * 60_000 ? "red" : undefined}
           />
@@ -383,8 +383,8 @@ export default function NotifyPage() {
                         aria-label="Delete"
                         onClick={(e) => {
                           e.stopPropagation();
-                          // void 显式丢弃 Promise：removeChannel 自己 catch 并 toast，
-                          // 这里不需要 await（onClick 不是 async）。
+                          // void explicitly discards the Promise: removeChannel catches and toasts on its own,
+                          // so there's nothing to await here (onClick isn't async).
                           void removeChannel(ch);
                         }}
                       >
@@ -428,7 +428,7 @@ export default function NotifyPage() {
                 <Select
                   value={form.kind}
                   onValueChange={(v) => {
-                    // 换类型等于换一套凭据字段，不能把旧配置合并进来。
+                    // Changing the type means changing the whole set of credential fields, so the old config can't be merged in.
                     setF({ kind: v, config: {} });
                   }}
                   disabled={!!editing}

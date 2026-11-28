@@ -477,9 +477,11 @@ func (i *Interceptor) Judge(ctx context.Context, tool string, arguments json.Raw
 	configJSON, _ := json.Marshal(cfg)
 	out.ConfigDigest = digestInput(configJSON)
 	if out.Message == "" {
-		out.Message = "[模型] " + judgeActionLabel(out.Action)
-	} else if !strings.HasPrefix(out.Message, "[模型]") {
-		out.Message = "[模型] " + out.Message
+		out.Message = "[model] " + judgeActionLabel(out.Action)
+	} else if !strings.HasPrefix(out.Message, "[model]") && !strings.HasPrefix(out.Message, "[模型]") {
+		// New rows use the English marker; the legacy Chinese marker is still
+		// accepted so an already-prefixed message is not double-prefixed.
+		out.Message = "[model] " + out.Message
 	}
 	if out.Action == "ask" {
 		out.TimeoutEnabled = true

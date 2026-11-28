@@ -64,13 +64,15 @@ func preview(s string, n int) string {
 	return string(r)
 }
 
-// model_error（provider/API 故障：LLM 层瞬时重试耗尽，或流已开始后中途断流）
-// 收场的 work 不是「试过没做完」也不是真失败，而是外部抖动。默认把它当永久
-// blocked 会白丢一条意图，所以这里对该终态额外重跑几次，每次之间退避一下，给
-// provider 恢复的时间；重试期间若被暂停/终止/取消则立即让位给对应分支处理。
+// Work that ends in model_error (a provider/API failure: the LLM layer's transient retries
+// ran out, or a stream broke midway after it had started) is neither "tried and left
+// unfinished" nor a genuine failure — it is outside flakiness. Treating it as permanently
+// blocked by default would throw an intent away for nothing, so that terminal state gets a
+// few extra reruns, backing off between them to give the provider time to recover; if the
+// work is paused/killed/cancelled during a retry it immediately yields to that branch.
 const (
-	modelErrorRetries      = 2               // model_error 收场后额外重试的次数
-	modelErrorRetryBackoff = 3 * time.Second // 每次重试前的退避
+	modelErrorRetries      = 2               // extra retries after a work ends in model_error
+	modelErrorRetryBackoff = 3 * time.Second // backoff before each retry
 	workControlWaitTimeout = 30 * time.Second
 )
 
@@ -136,12 +138,12 @@ type Engine struct {
 
 	plannerRound sync.Map // taskID -> int, planner round counter (for UI round separators)
 
-	// 任务级超时(见 docs/任务级超时与收尾设计.md):
-	settling     sync.Map // taskID -> bool, 任务已进入收尾时序(停止派/领新意图)
-	deadline     sync.Map // taskID -> int64 unix, 绝对截止时刻(首次运行时盖章;0/缺省=不限)
-	stamped      sync.Map // taskID -> bool, first_run_at 是否已盖章(本进程内只盖一次)
-	inflight     sync.Map // taskID -> *int64, 在跑的 planner.Plan + worker.Execute 计数(用于 drain)
-	coordStarted sync.Map // taskID -> bool, deadline 协调器是否已启动(Run/reload 去重)
+	// Task-level timeout (see docs/task-timeout-and-wrapup-design.md):
+	settling     sync.Map // taskID -> bool, the task has entered its wrap-up sequence (stop dispatching/claiming new intents)
+	deadline     sync.Map // taskID -> int64 unix, absolute deadline (stamped on first run; 0/absent = unlimited)
+	stamped      sync.Map // taskID -> bool, whether first_run_at has been stamped (only stamped once per process)
+	inflight     sync.Map // taskID -> *int64, count of running planner.Plan + worker.Execute (used for drain)
+	coordStarted sync.Map // taskID -> bool, whether the deadline coordinator has started (deduped across Run/reload)
 
 	// resolve returns a task's dedicated planner/worker (wired by the server as the
 	// authoritative task-router). nil,nil means this task is deliberately unavailable
@@ -527,38 +529,46 @@ func (e *Engine) drainSteer(intentID int64) (string, bool) {
 // before each tool call it drains a queued course-correction (if any) and blocks the
 // call, handing the message back to the model — which re-plans its next step instead
 // of running the tool. No queued message → the guard behaves exactly as before.
-// 它同时负责「空转回合」的续跑，见 Stop。
+// It also keeps idle ("thinking-only") turns running — see Stop.
 type steerHooks struct {
 	inner harness.HookRunner
 	drain func() (string, bool)
-	// nudges 是本条意图已注入的空转续跑次数，上限 limit。指针:harness 持有的是
-	// steerHooks 的值拷贝，计数必须共享同一份。
+	// nudges counts the continue-run instructions already injected for this intent, capped
+	// by limit. It is a pointer because the harness holds a value copy of steerHooks — the
+	// counter has to stay shared.
 	nudges *atomic.Int64
-	// limit 是空转续跑的次数上限，由 Engine.emptyTurnNudgeLimit() 从「空响应重试
-	// 次数」解析而来。<=0 = 不介入(用户显式关掉了这层)。
+	// limit caps how many continue-run instructions idle turns may get, resolved by
+	// Engine.emptyTurnNudgeLimit() from the "empty response retries" setting. <=0 = don't
+	// intervene (the user switched this layer off explicitly).
 	limit int
-	// label 形如 "worker-1 · #42"，只用于日志。
+	// label looks like "worker-1 · #42" and is for logging only.
 	label string
 }
 
-// 空转回合(只有思考、既无正文也无工具调用)续跑次数的默认值，与 SDK 空响应重试的
-// 内置默认(norma/llm/openai.go 的 emptyResponseRetries)保持一致——两层共用同一个
-// 旋钮，不配置时的行为也该对齐。解析见 Engine.emptyTurnNudgeLimit。
+// Default number of continue-run injections for an idle turn (thinking only, neither text
+// nor a tool call), kept equal to the SDK's built-in default for empty-response retries
+// (emptyResponseRetries in norma/llm/openai.go) — the two layers share one knob, so their
+// behavior when unconfigured should line up too. See Engine.emptyTurnNudgeLimit for
+// resolution.
 //
-// 注意这个数是「一条意图的总量」，不是「连续几次」:harness 自身的 stopHookActive
-// 已经限死了连续空转只推一次——推完那一轮若还是空转，Stop 钩子不会再被调到，run 直接
-// 收场;只有真正发生过一次工具回合，配额才刷新(norma/harness/query.go:534)。所以这个
-// 闸挡的是「工具 → 空转 → 推 → 工具 → 空转」这种病态循环，别让它把意图预算耗光。
+// Note this counts the TOTAL for one intent, not how many in a row: the harness's own
+// stopHookActive already caps consecutive idle turns at a single nudge — if the round after a
+// nudge is still idle, the Stop hook never runs again and the work just finishes. Only a real
+// tool turn refills the quota (norma/harness/query.go:534). So this gate guards the
+// pathological "tool → idle → nudge → tool → idle" loop; don't let it drain the intent budget.
 const defaultEmptyTurnNudges = 2
 
-// emptyTurnNudge 是空转回合注入的续跑指令。
+// emptyTurnNudge is the continue-run instruction injected on an idle turn.
 //
-// 这种回合在 harness 眼里是一次自然结束(stop_reason=end_turn 且无 tool_use)，五层
-// LLM 重试一层都不适用——它不是错误，是模型「想完了但没动手」。SDK 的空响应重试也
-// 够不着:它以「有没有 yield 过事件」判空，而思考增量本身就是事件(norma/llm/openai.go
-// 的 SEThinkingDelta)，所以 thinking-only 不算空。何况那层是原样重发整个 prompt，
-// 对这种由上下文形状决定的空转，重发只会让模型再想一遍。这里换成追加一条指令，让它
-// 带着已经产出的思考继续，输入变了才有理由给出不同的行为。
+// To the harness such a turn is a natural ending (stop_reason=end_turn with no tool_use), so
+// none of the five LLM retry layers apply — it isn't an error, the model "finished thinking
+// but never acted". The SDK's empty-response retry can't reach it either: that layer judges
+// emptiness by whether any event was yielded, and thinking deltas are events themselves
+// (SEThinkingDelta in norma/llm/openai.go), so thinking-only doesn't count as empty. Besides,
+// that layer resends the whole prompt verbatim, and for an idle turn shaped by the context
+// that just makes the model think again. Appending an instruction instead lets it carry on
+// with the thinking it already produced — only changed input gives it a reason to behave
+// differently.
 const emptyTurnNudge = "[Idle warning] Last turn you only produced thinking — you neither gave a reply nor called any tool," +
 	"so this turn produced nothing. Just carry out the next step you already planned: either call a tool or give a conclusion. Do not repeat the thinking."
 
@@ -592,10 +602,11 @@ func (h steerHooks) PostToolUse(ctx context.Context, name string, input, result 
 	}
 }
 
-// Stop 在 guard 原有语义之上补一层「空转回合」续跑:模型只输出了思考、既没给正文
-// 也没调工具时，harness 会把它当成自然结束并以空 summary 收场(query.go 的
-// ReasonCompleted + asst.Text())，一条本来还没做完的意图就这样断在半路。此时注入
-// 一条续跑指令，让模型带着已有思考接着走。
+// Stop adds an idle-turn continue-run layer on top of the guard's original semantics: when
+// the model outputs only thinking — no text and no tool call — the harness treats it as a
+// natural ending and wraps up with an empty summary (ReasonCompleted + asst.Text() in
+// query.go), so an intent that wasn't finished gets cut off halfway. There we inject a
+// continue-run instruction so the model carries on with the thinking it already has.
 func (h steerHooks) Stop(ctx context.Context, messages []llm.Message) (bool, []string, string) {
 	var (
 		prevent  bool
@@ -605,8 +616,9 @@ func (h steerHooks) Stop(ctx context.Context, messages []llm.Message) (bool, []s
 	if h.inner != nil {
 		prevent, blocking, msg = h.inner.Stop(ctx, messages)
 	}
-	// inner 已经决定硬停、或已经要注入自己的续跑消息 → 尊重它，不再叠加。
-	// limit<=0 = 用户把「空响应重试次数」配成了 -1，即显式关掉这层。
+	// The inner runner has already decided to hard-stop, or is already injecting its own
+	// continue-run message → respect that and don't stack on top.
+	// limit<=0 = the user configured "empty response retries" as -1, i.e. switched this layer off.
 	if prevent || len(blocking) > 0 || h.nudges == nil || h.limit <= 0 || !isThinkingOnlyTurn(messages) {
 		return prevent, blocking, msg
 	}
@@ -641,9 +653,9 @@ func (e *Engine) emitActivity(t *Task, r db.Activity) db.Activity {
 	id, err := e.appendActivity(t, r)
 	if err != nil {
 		// NO LONGER SILENT: dropping a record breaks command↔result pairing in the
-		// trace — a tool_use whose tool_result was lost shows as "执行中" forever, and
-		// a lost 'result'/'round' record leaves the session with no summary ("无总结").
-		// Everything needed to分析根因 goes into ONE error-level line: reason class,
+		// trace — a tool_use whose tool_result was lost shows as "In progress" forever, and
+		// a lost 'result'/'round' record leaves the session with no summary ("No summary").
+		// Everything needed to analyze the root cause goes into ONE error-level line: reason class,
 		// summary preview, running drop count for this task, and — on the FK case — a
 		// live probe of WHY the parent exploration is unreachable.
 		n := e.bumpDrop(t.ID)
@@ -765,28 +777,32 @@ func (e *Engine) Run(ctx context.Context, t *Task) {
 		name := fmt.Sprintf("work#%d", i+1)
 		runTaskRoutine(rt, func(loopCtx context.Context) { e.workerLoop(loopCtx, t, name) })
 	}
-	e.startDeadlineCoordinator(ctx, t) // 任务级超时定时器(仅 timeout>0;去重)
-	// 仅在「完全没有活动意图(open+running)」时才 kick 首轮规划。带种子意图的任务:种子已
-	// 是 open,或已被上面刚起的 worker 抢先 claim 成 running——两种都算「有活干」,一律跳过
-	// 首轮 planner,worker 直接领种子意图开跑,跑完由 NotifyDone/心跳唤醒 planner。
-	// ⚠️ 不能用 Frontier(只数 open):worker 领取(open→running)与本检查存在竞态,会误 kick。
-	// 重启自动恢复时也可能只剩 running 意图,同样应跳过。
+	e.startDeadlineCoordinator(ctx, t) // task-level timeout timer (only when timeout>0; deduplicated)
+	// Only kick the first planning round when there are no active intents at all (open+running).
+	// On a task with seed intents the seed is already open, or a worker started just above beat
+	// us to claiming it as running — both count as "there is work", so the first planner round
+	// is always skipped: workers take the seed intents directly and the planner is woken when
+	// they finish, via NotifyDone or the heartbeat.
+	// ⚠️ Frontier won't do (it counts only open): a worker's claim (open→running) races this
+	// check and would kick spuriously. Auto-recovery after a restart may also leave only
+	// running intents, and should skip the same way.
 	if has, _ := t.Store.HasActiveIntent(); !has {
 		t.Notify() // kick the first planning round (acted on once LLM is ready)
 	}
 }
 
-// plannerHeartbeatInterval 解析任务的 planner 心跳间隔。db.CreateTask 已归一
-// (低于 600 一律抬到 600);这里再兜一次底,防内存态异常值。
+// plannerHeartbeatInterval resolves the task's planner heartbeat interval. db.CreateTask
+// already normalizes it (anything below 600 is raised to 600); this backstops it once more
+// against a bad value held in memory.
 func plannerHeartbeatInterval(t *Task) time.Duration {
 	sec := t.PlanHeartbeatSeconds
-	if sec < db.MinPlanHeartbeatSeconds { // 下限=默认=600(10min)
+	if sec < db.MinPlanHeartbeatSeconds { // floor = default = 600 (10 min)
 		sec = db.MinPlanHeartbeatSeconds
 	}
 	return time.Duration(sec) * time.Second
 }
 
-// resetPlannerTimer 安全重臂一个可能已触发的 Timer(标准 Stop→drain→Reset 模式)。
+// resetPlannerTimer safely re-arms a Timer that may already have fired (the standard Stop→drain→Reset pattern).
 func resetPlannerTimer(timer *time.Timer, d time.Duration) {
 	if !timer.Stop() {
 		select {
@@ -799,13 +815,16 @@ func resetPlannerTimer(timer *time.Timer, d time.Duration) {
 
 func (e *Engine) plannerLoop(ctx context.Context, t *Task) {
 	interval := plannerHeartbeatInterval(t)
-	// 心跳定时器在 loop 入口臂 = 从任务 start 计时:即使是跳过首轮 planner 的 seed 任务
-	// (Run 里 frontier 非空不 kick 首轮)、这里一直阻塞,心跳也会在「任务 start + interval」
-	// 触发第一轮规划。之后每次唤醒(边沿/心跳)都重臂 = 距上次任意规划触发的时长。
+	// Arming the heartbeat timer at loop entry = timing from the task's start: even for a seed
+	// task that skips the first planner round (frontier non-empty in Run, so no first kick)
+	// and blocks here indefinitely, the heartbeat fires the first planning round at
+	// "task start + interval". Every later wake-up (edge/heartbeat) re-arms it = the time since
+	// any planning was last triggered.
 	heartbeat := time.NewTimer(interval)
 	defer heartbeat.Stop()
 
-	// runRound 跑一轮规划(含 debounce 合并 + 各 guard)。src 仅用于日志区分触发来源。
+	// runRound runs one planning round (including debounce coalescing + the guards). src only
+	// tells the log which source triggered it.
 	runRound := func(src string) {
 		// debounce: coalesce a burst of changes into one planning round
 		timer := time.NewTimer(e.debounce)
@@ -833,20 +852,24 @@ func (e *Engine) plannerLoop(ctx context.Context, t *Task) {
 		if isTerminalStatus(t.lifecycleSnapshot().Status) {
 			return
 		}
-		// 任务级超时收尾中:丢弃普通唤醒——worker 收尾写回、Resume 的 Notify 都不再
-		// 触发常规规划轮;终局那一轮由协调器(settleTask)直接驱动,不走这里。
+		// Task-level timeout wrap-up in progress: drop ordinary wake-ups — neither a worker's
+		// wrap-up write-back nor Resume's Notify may trigger a regular planning round anymore;
+		// the final round is driven directly by the coordinator (settleTask), not through here.
 		if e.isSettling(t.ID) {
 			return
 		}
-		// goalless（人工直投）分支：任务已无 open 目标时 planner 不跑——跑了会重判
-		// met→cancelExec 杀掉用户经主 agent 直投的意图。是否结束改由 frontier 决定：
-		// 还有 open/running 意图 → 保持 running、静默等待；意图已全部跑干 → 落 done。
-		// 整段纯 Go、不触发任何 LLM 调用，也不打规划轮 marker。
+		// goalless (manually injected) branch: the planner doesn't run once the task has no
+		// open goals — running would re-judge them as met and cancelExec would kill the
+		// intents the user injected through the main agent. Whether the task is over is now
+		// decided by the frontier: still open/running intents → stay running and wait
+		// quietly; every intent drained → settle to done. The whole block is plain Go, makes
+		// no LLM call, and emits no planning-round marker.
 		if open, err := t.Store.HasOpenGoal(); err == nil && !open {
-			t.drainTriggers() // 丢弃累积的 done/finding 触发，避免 goalless 长会话里无界增长
+			t.drainTriggers() // drop accumulated done/finding triggers so they can't grow unbounded in a long goalless session
 			if active, err := t.Store.HasActiveIntent(); err == nil && !active {
-				// frontier 抽干且无在跑意图 → 收尾。用 Guarded 版做 CAS，避免踩到并发的
-				// pause/delete/超时收尾的状态转换。
+				// Frontier drained and no running intents → settle. Use the Guarded variant for
+				// the CAS so we don't trample a concurrent pause/delete/timeout-settlement
+				// transition.
 				if won, err := e.m.SetTaskStatusGuarded(t.ID, "done"); err != nil {
 					log.Printf("[goalless] task %s failed to settle to done during wind-down: %v", t.ID, err)
 				} else if won {
@@ -854,16 +877,16 @@ func (e *Engine) plannerLoop(ctx context.Context, t *Task) {
 						Summary: "All goals met, the directly-injected intent has finished executing, task complete"})
 				}
 			}
-			return // goalless 分支永不进入 planner.Plan
+			return // the goalless branch never enters planner.Plan
 		}
 		if !e.beginTaskOperation(t.ID) {
 			return
 		}
 		defer e.decInflight(t.ID)
-		e.stampFirstRun(t) // 首次真正规划 → 盖 first_run_at + 算 deadline(仅带 timeout 的任务)
+		e.stampFirstRun(t) // first real planning → stamp first_run_at + compute the deadline (only tasks with a timeout)
 		e.touch(t.ID)
 		emit := func(r db.Activity) { e.emitActivity(t, r) }
-		ectx := e.clockCtx(e.execContextFor(ctx, t.ID), t, false) // cancellable by Pause; 带任务 deadline
+		ectx := e.clockCtx(e.execContextFor(ctx, t.ID), t, false) // cancellable by Pause; carries the task deadline
 		if ectx.Err() != nil || e.IsDeleting(t.ID) {
 			return
 		}
@@ -884,13 +907,15 @@ func (e *Engine) plannerLoop(ctx context.Context, t *Task) {
 			log.Printf("[planner] task %s planning error: %v", t.ID, err)
 		case met:
 			log.Printf("[planner] task %s determined the goal is met: %s", t.ID, reason)
-			// 所有目标达成 → 持久化任务状态为 done（前端 DTO 会优先展示该终态）。
+			// Every goal met → persist the task status as done (the frontend DTO prefers
+			// showing that terminal state).
 			if err := e.m.SetTaskStatus(t.ID, "done"); err != nil {
 				log.Printf("[planner] task %s failed to persist completion: %v", t.ID, err)
 			}
-			// 任务已判完成 → 立刻取消在跑的 worker：它们手头的意图跑出来也没意义了。
-			// 下一轮 worker 循环撞终态门就不再领新意图;被取消的这批走下方"任务已完成"分支
-			// 归为 stopped(而非 blocked)。
+			// The task is judged complete → cancel the running workers at once: whatever their
+			// current intents produce is meaningless now. The next worker-loop pass hits the
+			// terminal gate and stops claiming intents; this cancelled batch falls into the
+			// "task already complete" branch below and is recorded as stopped (not blocked).
 			e.cancelExec(t.ID, agent.AbortGoalMet)
 		default:
 			log.Printf("[planner] task %s planning complete", t.ID)
@@ -903,12 +928,14 @@ func (e *Engine) plannerLoop(ctx context.Context, t *Task) {
 		case <-ctx.Done():
 			return
 		case <-t.notify:
-			runRound("edge") // worker 结束 / finding / kill / resume / seed 首轮
+			runRound("edge") // worker finished / finding / kill / resume / first seed round
 		case <-heartbeat.C:
-			// 周期兜底:死锁兜底 + 唤醒去监督飞行中的 worker(steer/kill) + 周期复查。
+			// Periodic backstop: deadlock backstop + a wake-up to supervise in-flight
+			// workers (steer/kill) + the periodic re-check.
 			runRound("heartbeat")
 		}
-		// 每次唤醒(边沿或心跳)后重臂心跳:任意规划触发都重算这段静置计时。
+		// Re-arm the heartbeat after every wake-up (edge or heartbeat): any planning trigger
+		// recomputes this idle countdown.
 		resetPlannerTimer(heartbeat, interval)
 	}
 }
@@ -940,13 +967,13 @@ func (e *Engine) workerLoop(ctx context.Context, t *Task, name string) {
 			if sleepCtx(ctx, 1000*time.Millisecond) {
 				return
 			}
-			continue // 任务超时收尾中:不再领新意图(在跑的自行收尾,协调器等其 drain)
+			continue // task settling after its timeout: claim no new intents (running ones wrap up on their own; the coordinator waits for them to drain)
 		}
 		if isTerminalStatus(e.m.TaskStatus(t.ID)) {
 			if sleepCtx(ctx, 1000*time.Millisecond) {
 				return
 			}
-			continue // 任务已终态(done/failed/timeout):停止领取遗留意图,别在完成后空跑 frontier
+			continue // task already terminal (done/failed/timeout): stop claiming leftover intents, don't burn frontier cycles after completion
 		}
 		if !e.beginTaskOperation(t.ID) {
 			return
@@ -981,10 +1008,10 @@ func (e *Engine) runWorkerStep(ctx context.Context, t *Task, name string, worker
 // cannot observe quiescence between the LLM return and the final DB writes.
 func (e *Engine) runIntent(ctx context.Context, t *Task, name string, worker *agent.Worker, intent *db.Node, requestID, message string) bool {
 	hasChatMessage := message != ""
-	e.stampFirstRun(t) // 首次真正执行 → 盖 first_run_at + 算 deadline(仅带 timeout 的任务)
+	e.stampFirstRun(t) // first real execution → stamp first_run_at + compute the deadline (only tasks with a timeout)
 	e.touch(t.ID)
 	emit := func(r db.Activity) { e.emitActivity(t, r) }
-	ectx := e.clockCtx(e.execContextFor(ctx, t.ID), t, false) // cancellable by Pause; 带任务 deadline
+	ectx := e.clockCtx(e.execContextFor(ctx, t.ID), t, false) // cancellable by Pause; carries the task deadline
 	if ectx.Err() != nil || e.IsDeleting(t.ID) {
 		if err := transitionIntentState(t.Store, intent.ID, "running", "open"); err != nil {
 			log.Printf("[worker %s] task %s failed to roll back intent #%d after claiming: %v", name, t.ID, intent.ID, err)
@@ -1004,8 +1031,8 @@ func (e *Engine) runIntent(ctx context.Context, t *Task, name string, worker *ag
 	}
 	label := fmt.Sprintf("%s · #%d", name, iid)
 	workCtx = intercept.WithTaskContext(workCtx, t.ID, label, taskEmit)
-	// nudges 有意建在 model_error 重跑循环之外:空转续跑的上限是「这条意图」的总量，
-	// 重跑一轮不该把额度清零重来。
+	// nudges is deliberately created outside the model_error retry loop: the idle-turn
+	// continue-run cap is a total for THIS intent, and a rerun must not reset the budget.
 	hooks := steerHooks{
 		inner:  t.Guard.Hooks(),
 		drain:  func() (string, bool) { return e.drainSteer(iid) },
@@ -1024,9 +1051,10 @@ func (e *Engine) runIntent(ctx context.Context, t *Task, name string, worker *ag
 		reason, wrote, err = worker.Execute(workCtx, name, wTaskID, e.m.assets, t.Store, intent, hooks, emit, e.m.enrich, t.NotifyFinding)
 	}
 	e.EndLLMCall(t.ID)
-	// model_error 收场 → 额外重跑几次（退避后再试）。仅在意图仍属本 work、任务
-	// 未暂停/未终止/未取消【且未进入收尾】时重试；否则让位给对应分支处理(收尾期不
-	// 再重试,避免退避挤占其他 worker 的优雅收尾窗口)。
+	// Ended in model_error → rerun a few extra times (retry after backing off). Retry only
+	// while the intent still belongs to this work and the task is not paused / terminal /
+	// cancelled AND has not entered wrap-up; otherwise yield to the matching branch (no
+	// retries during wrap-up, so backoff doesn't eat other workers' graceful settle window).
 	maxRetries, retryBackoff := e.modelErrorRetryPolicy()
 	for attempt := 1; attempt <= maxRetries &&
 		retryableWorkerModelError(reason, err) &&
@@ -1034,7 +1062,7 @@ func (e *Engine) runIntent(ctx context.Context, t *Task, name string, worker *ag
 		log.Printf("[worker %s] task %s intent #%d model_error wind-down, retrying after %v (%d/%d)",
 			name, t.ID, intent.ID, retryBackoff, attempt, maxRetries)
 		if sleepCtx(workCtx, retryBackoff) {
-			break // 退避期间被取消（终止/暂停）→ 交给下方分支处理
+			break // cancelled during the backoff (killed/paused) → leave it to the branches below
 		}
 		e.BeginLLMCall(t.ID)
 		if hasChatMessage {
@@ -1097,8 +1125,9 @@ func (e *Engine) runIntent(ctx context.Context, t *Task, name string, worker *ag
 		}
 		return true
 	}
-	// 任务超时收尾的硬兜底 cancel(非 pause、非 kill)取消了本 run → 归为 exhausted(已收尾),
-	// 不要误标 blocked。此时 worker 通常已在 settlement 阶段把结果写回。
+	// The hard backstop cancel of the task-timeout wrap-up (neither pause nor kill) cancelled
+	// this run → record it as exhausted (already settled), don't mislabel it blocked. By now
+	// the worker has usually written its results back during the settlement phase.
 	if ectx.Err() != nil && e.isSettling(t.ID) {
 		if err := transitionIntentState(t.Store, intent.ID, "running", "exhausted"); err != nil {
 			log.Printf("[worker %s] task %s failed to persist timeout wind-down state for intent #%d: %v", name, t.ID, intent.ID, err)
@@ -1107,8 +1136,9 @@ func (e *Engine) runIntent(ctx context.Context, t *Task, name string, worker *ag
 		e.touch(t.ID)
 		return true
 	}
-	// 任务已判完成(done via 常规路径)→ 上面 cancelExec 取消了本 run。意图结果已无意义,
-	// 标 stopped(不是 blocked),别污染已完成任务的意图状态。
+	// The task was already judged complete (done via the regular path) → the cancelExec above
+	// cancelled this run. Its intent's result no longer matters, so mark it stopped (not
+	// blocked) and don't pollute the intent states of a finished task.
 	if ectx.Err() != nil && isTerminalStatus(e.m.TaskStatus(t.ID)) {
 		if err := transitionIntentState(t.Store, intent.ID, "running", "stopped"); err != nil {
 			log.Printf("[worker %s] task %s failed to persist terminal stop for intent #%d: %v", name, t.ID, intent.ID, err)
@@ -1130,8 +1160,9 @@ func (e *Engine) runIntent(ctx context.Context, t *Task, name string, worker *ag
 	if err != nil {
 		log.Printf("[worker %s] intent %d: %v", name, intent.ID, err)
 	}
-	// terminal分流：撞步数上限 ≠ 完成。max_turns→exhausted（规划者据此知道这个方向
-	// 试过但没真正做完、需换角度，而非当成已覆盖永久跳过）；出错→blocked；正常→done。
+	// Terminal routing: hitting the step limit ≠ done. max_turns→exhausted (so the planner
+	// knows this direction was tried but never really finished and needs a different angle,
+	// instead of being treated as covered and skipped forever); error→blocked; normal→done.
 	state := "done"
 	switch {
 	case err != nil:

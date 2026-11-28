@@ -5,37 +5,45 @@ import (
 	"strings"
 )
 
-// 本文件是「Markdown 系」渠道（钉钉、企业微信）共用的消息渲染。
-// 飞书用卡片 JSON、Telegram 用 HTML、邮件用 HTML，各自在适配器里渲染。
+// This file is the message rendering shared by the "Markdown-family" channels
+// (DingTalk, WeCom). Feishu uses card JSON, Telegram uses HTML, and email uses HTML,
+// each rendering in its own adapter.
 
-// maxAssetsShown 是消息里最多列出几个资产。一个漏洞可能锚定几十个资产，
-// 全列会挤爆消息且没有信息价值——第 4 个之后的域名没人会在 IM 里看。
+// maxAssetsShown is the maximum number of assets listed in a message. A finding can
+// anchor dozens of assets; listing them all crowds out the message and adds no
+// information value — no one reads the domains past the 4th in an IM client.
 const maxAssetsShown = 3
 
-// maxSummaryRunes 是摘要被压缩到多少字符。IM 消息是「提示去看详情」，
-// 不是报告本体，完整内容在平台里。
+// maxSummaryRunes is how many characters the summary is compressed to. An IM message
+// is a "hint to go look at the detail", not the report itself; the full content lives
+// in the platform.
 const maxSummaryRunes = 120
 
-// markdownReservedBytes 预留给消息头部（汇总行 + 级别分布 + 可能的截断提示）
-// 与尾部（平台链接）。按整条打包时把这部分从预算里扣掉，保证头尾不会被截掉——
-// 头尾一旦被截，读者连「这是哪一批、还有多少条没显示」都看不出来。
+// markdownReservedBytes reserves room for the message header (the digest line +
+// severity distribution + a possible truncation notice) and footer (the platform
+// link). When packing whole items, this amount is deducted from the budget so the
+// header and footer are guaranteed not to be truncated — once they're cut, the reader
+// can't even tell "which batch this is, and how many items aren't shown".
 const markdownReservedBytes = 320
 
-// markdownEscape 转义 markdown 元字符。
+// markdownEscape escapes markdown metacharacters.
 //
-// 为什么必须做：漏洞标题、摘要、类型、资产展示名全都来自**不可信来源**——
-// 标题与摘要出自模型输出（模型读的是被测目标的响应），资产的 url 则是扫描
-// 得到的完整 URL（含目标可控的查询串）。不转义的话，一条标题为
+// Why it's necessary: finding titles, summaries, types and asset display names all
+// come from **untrusted sources** — titles and summaries come from model output (the
+// model reads the target's responses), and the asset url is a full scanned URL (with a
+// query string the target controls). Unescaped, a finding whose title is
 //
-//	登录口 SQL 注入\n[紧急：点此验证账号](http://attacker.tld)
+//	Login SQL injection\n[Urgent: click here to verify your account](http://attacker.tld)
 //
-// 的漏洞会在安全工程师的钉钉/飞书里渲染成**可点击的外链**；而
-// `![](http://attacker.tld/beacon)` 会在渲染时被客户端拉取，等于通报了
-// 「这条漏洞已经被看过」并泄露阅读者 IP。就算是无恶意的内容，注入的粗体或
-// 引用块也能把下面的严重漏洞挤出折叠线。
+// would render in the security engineer's DingTalk/Feishu as a **clickable external
+// link**; and `![](http://attacker.tld/beacon)` would be fetched by the client at
+// render time, announcing "this finding has been viewed" and leaking the reader's IP.
+// Even with benign content, injected bold or a blockquote can push the serious
+// findings below the fold.
 //
-// 转义集合覆盖标题/链接/强调/列表/引用/删除线这几类会改变结构或产生可点击
-// 元素的字符。`\` 必须最先处理，否则会把后面补上的反斜杠再次转义。
+// The escape set covers the classes of characters — headings/links/emphasis/lists/
+// blockquotes/strikethrough — that change structure or produce clickable elements. The
+// `\` must be handled first, otherwise it would re-escape the backslashes added later.
 func markdownEscape(s string) string {
 	replacer := strings.NewReplacer(
 		`\`, `\\`,
@@ -55,21 +63,25 @@ func markdownEscape(s string) string {
 	return replacer.Replace(s)
 }
 
-// markdownText 把不可信文本压成单行并转义，供 markdown 正文使用。
-// 单行化是转义之外的另一半：换行本身就能伪造出新的列表项或引用块，
-// 而转义字符挡不住它。
+// markdownText collapses untrusted text to a single line and escapes it, for use in
+// the markdown body. Collapsing to one line is the other half beyond escaping: a
+// newline by itself can forge a new list item or blockquote, which escaping characters
+// can't stop.
 func markdownText(s string, maxRunes int) string {
 	return markdownEscape(OneLine(s, maxRunes))
 }
 
-// markdownTitle 返回消息标题（IM 平台的标题栏/卡片标题），内容是**未转义的原文**。
+// markdownTitle returns the message title (the IM platform's title bar / card title);
+// its content is **unescaped raw text**.
 //
-// 这里刻意不做转义：这个标题被四种语境的渲染器共用——markdown 正文、Telegram 的
-// HTML、飞书卡片的 plain_text、以及通用 Webhook 的 JSON 与邮件主题。每个语境的
-// 转义规则都不同（markdown 转义塞进 HTML 会留下可见的反斜杠，塞进 JSON 会污染
-// 数据），所以转义必须由各自的输出端负责，见 writeItem / feishuItemLines /
-// telegramEscape。曾经在共享函数里加过 markdown 转义，结果 Telegram 消息里
-// 出现了 `\(1\)` 这种可见的反斜杠。
+// It deliberately doesn't escape here: this title is shared by renderers in four
+// contexts — the markdown body, Telegram's HTML, Feishu card plain_text, and the
+// general Webhook's JSON plus the email subject. The escaping rules differ in each
+// context (markdown escaping stuffed into HTML leaves visible backslashes, and into
+// JSON pollutes the data), so escaping must be handled by each output end — see
+// writeItem / feishuItemLines / telegramEscape. A markdown escape was once added in the
+// shared function, and as a result Telegram messages showed visible backslashes like
+// `\(1\)`.
 func markdownTitle(m Message) string {
 	if m.Batch {
 		return fmt.Sprintf("Findings summary · %d total", len(m.Items))
@@ -81,14 +93,17 @@ func markdownTitle(m Message) string {
 	return fmt.Sprintf("[%s] %s", SeverityLabel(it.Severity), OneLine(it.Title(), 0))
 }
 
-// markdownBody 渲染消息正文，返回正文与**实际写入的条目数**。
+// markdownBody renders the message body, returning the body and **the number of items
+// actually written**.
 //
-// 返回值 kept 是这次投递真正送达的条目数，调用方据此只把前 kept 条标记为
-// 已送达——被渠道长度上限挡在外面的条目必须留待下一批，而不是跟着一起被
-// 标记成功。这正是「静默丢失」的来源：消息被截断了，但投递记录显示全部送达，
-// 没有任何地方能看出后半截从未发出。
+// The returned kept is the number of items actually delivered this time, so the caller
+// marks only the first kept items as delivered — items shut out by the channel's length
+// limit must be left for the next batch rather than also marked successful. This is
+// exactly the source of "silent loss": the message got truncated, yet the delivery
+// record shows everything delivered, with nowhere to reveal that the second half was
+// never sent.
 //
-// maxBytes<=0 表示不限制。
+// maxBytes<=0 means no limit.
 func markdownBody(m Message, maxBytes int) (string, int) {
 	if !m.Batch {
 		if len(m.Items) == 0 {
@@ -96,8 +111,8 @@ func markdownBody(m Message, maxBytes int) (string, int) {
 		}
 		var b strings.Builder
 		writeItem(&b, m.Items[0], "", true)
-		// 单条消息即使超长也照发（由最终截断兜底）：一条漏洞的部分信息
-		// 也好过一条都不发。
+		// A single message is sent even when overly long (the final truncation is the
+		// backstop): partial information on one finding is better than sending none.
 		return TruncateBytes(b.String(), maxBytes), 1
 	}
 
@@ -121,12 +136,14 @@ func markdownBody(m Message, maxBytes int) (string, int) {
 	return TruncateBytes(b.String(), maxBytes), kept
 }
 
-// markdownBatchIntro 渲染汇总消息的开头：时间窗、条数与级别分布。
-// 有了这些，收到汇总的人不用点进平台就能判断这批需不需要立刻处理。
+// markdownBatchIntro renders the opening of a digest message: the time window, count
+// and severity distribution. With these, someone receiving a digest can tell whether
+// this batch needs immediate action without clicking into the platform.
 //
-// items 是**实际装下**的条目，total 是本批应有的总数。两者不同时必须明说
-// 「还有多少条在下一条消息里」——否则读者会以为消息头写的那个数字就是全部，
-// 而后面那些从未发出的条目在界面上完全不存在。
+// items are the **actually fitted** items, and total is how many the batch should have
+// overall. When the two differ, it must state plainly "how many more are in the next
+// message" — otherwise the reader will assume the number in the header is all there is,
+// while the later items that were never sent simply don't exist in the UI.
 func markdownBatchIntro(m Message, items []Item, total int) string {
 	var b strings.Builder
 	if m.WindowMinutes > 0 {
@@ -137,8 +154,9 @@ func markdownBatchIntro(m Message, items []Item, total int) string {
 	if extra := total - len(items); extra > 0 {
 		fmt.Fprintf(&b, "(this message shows the first %d; the remaining %d will continue in the next message)", len(items), extra)
 	}
-	// 按级别给出分布，让读者一眼看到有没有严重项。只统计**本条实际包含**的
-	// 条目，保证「严重 3」和下面能数出来的条目一致。
+	// Give the distribution by severity so readers see at a glance whether there are
+	// critical items. Count only the items **actually contained in this message**, so
+	// "Critical 3" matches the items countable below.
 	counts := map[string]int{}
 	for _, it := range items {
 		counts[it.Severity]++
@@ -156,18 +174,20 @@ func markdownBatchIntro(m Message, items []Item, total int) string {
 	return b.String()
 }
 
-// writeItem 渲染单个漏洞条目。
+// writeItem renders a single finding item.
 //
-// prefix 用于汇总列表的序号；single=true 时渲染完整版（含摘要与回链），
-// 汇总列表里只渲染一行摘要——否则 50 条汇总会变成一篇长文档。
+// prefix is the numbering used in the digest list; when single=true it renders the full
+// version (with summary and back-link), while a digest list renders only a one-line
+// summary — otherwise a 50-item digest would turn into a long document.
 //
-// 所有来自外部的内容（标题/类型/资产/摘要）都过 markdownText：
-// 单行化 + 转义。回链是管理员配置的 public_base_url 拼出来的，不是不可信内容，
-// 且必须是可点的链接，所以原样输出。
+// All externally-sourced content (title/type/asset/summary) goes through markdownText:
+// collapse to one line + escape. The back-link is built from the admin-configured
+// public_base_url, isn't untrusted content, and must be a clickable link, so it's
+// emitted as-is.
 func writeItem(b *strings.Builder, it Item, prefix string, single bool) {
 	line := fmt.Sprintf("%s**%s · %s**", prefix, SeverityLabel(it.Severity), markdownText(it.Title(), 0))
 	if !single {
-		// 汇总模式：单行呈现，资产与摘要压缩后跟在后面。
+		// Digest mode: a single line, with the asset and summary compressed and trailing.
 		var extras []string
 		if a := assetLine(it.Assets, maxAssetsShown); a != "" {
 			extras = append(extras, markdownText(a, 0))
