@@ -48,7 +48,7 @@ Global "Approval Records" and task‑level "Intercept Approvals" as well as appr
 
 ## Asset Synchronization (ScopeSentry)
 
-Supports direct synchronization of asset data from [ScopeSentry](https://github.com/Autumn-27/ScopeSentry), eliminating duplicate collection:
+Supports direct synchronization of asset data from ScopeSentry, eliminating duplicate collection:
 - On the **Asset Sync** page, enter the ScopeSentry address and API Key to connect the data source.
 - Choose synchronization targets and asset types (domains / subdomains / IPs / ports / sites / endpoints…) by **Project** or **Task**.
 - Import with one click and merge according to company asset scope, making the assets directly usable in ARTEX's asset graph for agents.
@@ -246,7 +246,7 @@ The "Re‑test" tab on a task’s vulnerability detail page allows pagination to
 
 ## System Architecture
 
-ARTEX is an **LLM‑driven autonomous penetration testing system**: Go monolith backend (embedding Next.js frontend) + PostgreSQL. Agent capabilities come from the [`norma`](https://github.com/Autumn-27/norma) SDK (`agentcore`, `tool`, `permission`, `harness`, `memory`, `transcript`). The core features a **dual‑graph architecture** and two autonomous mechanisms:
+ARTEX is an **LLM‑driven autonomous penetration testing system**: Go monolith backend (embedding Next.js frontend) + PostgreSQL. Agent capabilities come from the `norma` SDK (`agentcore`, `tool`, `permission`, `harness`, `memory`, `transcript`). The core features a **dual‑graph architecture** and two autonomous mechanisms:
 - **Worker‑level process‑level information exchange**
 - **Planner multi‑round shared todolist for stable attack chains**
 

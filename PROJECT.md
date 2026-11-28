@@ -56,8 +56,8 @@ Browser (Next.js UI, embedded via go:embed)
 The backend is a **monolith**: one process serves the API, the SSE activity
 stream, the task engine, and the traffic proxy. Agent capability (the agent loop,
 tool dispatch, permission hooks, context/compaction, transcript) comes from the
-external **`norma` SDK** (`github.com/Autumn-27/norma`) — that dependency is
-genuinely third-party and is intentionally *not* rebranded.
+external **`norma` SDK** — a separate, third-party Go module (see
+[§17](#the-norma-dependency)).
 
 ---
 
@@ -380,19 +380,20 @@ This repository is the **`dmagyar/ARTEX`** English build:
   dictionary.
 - A handful of Chinese strings are kept **on purpose** because they are matched as
   data, not shown as prose: the `[模型]` intercept-source sentinel, ICP-filing
-  (`备案`) scope matchers, provider quota-error phrases, the legacy chat-mention
-  prefixes, and historical CHANGELOG attribution.
-- Identity is rebranded to `dmagyar`: the Go module path (`github.com/dmagyar/artex`),
-  the Docker image (`dmagyar/artex`), and the self-update source
-  (`dmagyar/ARTEX`). The `github.com/Autumn-27/norma` SDK is a real upstream
-  dependency and is deliberately left unchanged, as are the links to the upstream
-  `norma` and `ScopeSentry` projects.
+  (`备案`) scope matchers, provider quota-error phrases, and the legacy
+  chat-mention prefixes.
+- Identity is `dmagyar` throughout: the Go module path (`github.com/dmagyar/artex`),
+  the Docker image (`dmagyar/artex`), the self-update source (`dmagyar/ARTEX`),
+  and all repository URLs.
 
-### Provenance
-ARTEX was originally authored by [@Autumn-27](https://github.com/Autumn-27). This
-fork tracks that work (history preserved through release 0.3.15) and layers the
-English build on top. See CHANGELOG.md for the upstream release history and
-author credits.
+### The `norma` dependency
+ARTEX's agent capabilities come from the external **`norma`** Go SDK
+(`agentcore`, `tool`, `permission`, `harness`, `memory`, `transcript`,
+`compaction`, `llm`). It is a separate, live third-party module and the one
+import path the build requires that is outside this repository's control; it is
+not part of this project's source. To build fully under your own namespace you
+would fork that SDK and repoint its import path — otherwise it resolves and
+builds as-is from its upstream module.
 
 ---
 

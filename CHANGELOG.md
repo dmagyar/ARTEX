@@ -99,10 +99,6 @@ Significant changes to this project are documented in this file, in a format bas
 - **Set an upper bound on the connection pool**: `database/sql` by default doesn't limit how many connections the app itself may open, and creates one unconditionally when the pool has no idle connection, climbing all the way until PostgreSQL's `max_connections` (default 100) refuses it. It is now capped at 32; excess queries wait for an idle connection, so under the same load the symptom is slowness rather than an error; if `max_connections` has been lowered, adjust this down in sync.
 - **Improved connection reuse**: `MaxIdleConns` defaulted to 2, so concurrency beyond 2 closed connections after use and the next request had to redo the TCP and PostgreSQL authentication handshake. The idle cap is now raised to match the total cap, plus a 30-minute connection lifetime and a 5-minute idle eviction, letting the pool naturally retire long-lived broken connections.
 
-### Contributors
-
-- [@Autumn-27](https://github.com/Autumn-27)
-
 ## [0.3.14] - 2026-09-24
 
 ### Task List
@@ -124,10 +120,6 @@ Significant changes to this project are documented in this file, in a format bas
 #### Fixed
 
 - **After collapsing a cold node, removed the reverse duplicate edge between digest and finding in the exploration graph**.
-
-### Contributors
-
-- [@Autumn-27](https://github.com/Autumn-27)
 
 ## [0.3.13] - 2026-09-19
 
@@ -164,10 +156,6 @@ Significant changes to this project are documented in this file, in a format bas
 
 - **The project adopts the AGPL-3.0 open-source license**, with the README's licensing and disclaimer notes completed.
 - **Upgraded norma to v0.4.1**.
-
-### Contributors
-
-- [@Autumn-27](https://github.com/Autumn-27)
 
 ## [0.3.12] - 2026-09-17
 
@@ -236,7 +224,6 @@ Significant changes to this project are documented in this file, in a format bas
 
 ### Contributors
 
-- [@Autumn-27](https://github.com/Autumn-27)
 - [@RuoJi6](https://github.com/RuoJi6)
 - [@dingpotian](https://github.com/dingpotian)
 
@@ -292,7 +279,6 @@ Significant changes to this project are documented in this file, in a format bas
 
 ### Contributors
 
-- [@Autumn-27](https://github.com/Autumn-27)
 - [@RuoJi6](https://github.com/RuoJi6)
 
 ## [0.3.10] - 2026-09-13
@@ -329,10 +315,6 @@ Significant changes to this project are documented in this file, in a format bas
 #### Fixed
 
 - **Merged trigger sessions de-duplicate task description/goal per task**: when merging multiple tasks' triggers, the same task's task description/goal is no longer concatenated repeatedly, avoiding long goals piling up over and over and blowing up the context.
-
-### Contributors
-
-- [@Autumn-27](https://github.com/Autumn-27)
 
 ## [0.3.9] - 2026-09-11
 
@@ -428,7 +410,6 @@ Significant changes to this project are documented in this file, in a format bas
 
 ### Contributors
 
-- [@Autumn-27](https://github.com/Autumn-27)
 - [@RuoJi6](https://github.com/RuoJi6)
 
 ## [0.3.8] - 2026-09-09
@@ -499,10 +480,6 @@ Significant changes to this project are documented in this file, in a format bas
 
 - Upgraded norma to v0.3.4: MCP tool output gained truncation and disk-spill (see `651b961`); the later v0.3.6 supports wall-clock in-place wrap-up.
 
-### Contributors
-
-- [@Autumn-27](https://github.com/Autumn-27)
-
 ## [0.3.7] - 2026-08-31
 
 ### LLM
@@ -563,7 +540,6 @@ Significant changes to this project are documented in this file, in a format bas
 
 ### Contributors
 
-- [@Autumn-27](https://github.com/Autumn-27)
 - [@neouks](https://github.com/neouks)
 - [@begininvoke](https://github.com/begininvoke)
 
@@ -593,10 +569,6 @@ Significant changes to this project are documented in this file, in a format bas
 #### Changed
 
 - Upgraded norma v0.3.1 → v0.3.2: fixed reasoning/refusal silently dropped in OpenAI-family responses (Responses gained `reasoning_text`), de-duplicated reasoning across three field names, bounded retry of empty responses (zero content blocks), and gateway 400s caused by a compaction boundary cutting a tool pair (also fixing existing orphans already baked into the transcript).
-
-### Contributors
-
-- [@Autumn-27](https://github.com/Autumn-27)
 
 ## [0.3.5] - 2026-08-25
 
@@ -644,7 +616,6 @@ Significant changes to this project are documented in this file, in a format bas
 
 ### Contributors
 
-- [@Autumn-27](https://github.com/Autumn-27)
 - [@neouks](https://github.com/neouks)
 
 ## [0.3.4] - 2026-08-24
@@ -883,7 +854,6 @@ Significant changes to this project are documented in this file, in a format bas
 
 ### Contributors
 
-- [@Autumn-27](https://github.com/Autumn-27)
 - [@neouks](https://github.com/neouks)
 
 [Unreleased]: https://github.com/dmagyar/ARTEX/compare/v0.3.10...HEAD
