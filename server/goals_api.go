@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/dmagyar/artex/db"
 )
 
 // Manual CRUD API for the Overview's "Goal management" panel. It writes the same goal nodes

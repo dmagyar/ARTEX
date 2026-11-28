@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/notify"
+	"github.com/dmagyar/artex/db"
+	"github.com/dmagyar/artex/notify"
 )
 
 // This file covers the notification feature's end-to-end behaviour: a finding is stored → event →

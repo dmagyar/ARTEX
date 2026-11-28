@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/selfupdate"
+	"github.com/dmagyar/artex/selfupdate"
 )
 
 // releaseCache is the layer that protects the GitHub quota: unauthenticated API calls are

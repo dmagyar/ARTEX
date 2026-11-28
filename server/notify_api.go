@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/notify"
+	"github.com/dmagyar/artex/db"
+	"github.com/dmagyar/artex/notify"
 )
 
 // This file is the HTTP interface for the notification feature. Every route hangs behind

@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/intercept"
+	"github.com/dmagyar/artex/agent"
+	"github.com/dmagyar/artex/db"
+	"github.com/dmagyar/artex/intercept"
 	"github.com/Autumn-27/norma/llm"
 )
 

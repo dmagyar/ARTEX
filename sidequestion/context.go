@@ -91,7 +91,13 @@ func (b *contextBuilder) summarize(ctx context.Context, prior, text string) (str
 			return "", errors.New("Side-channel context assembly reached this run's processing limit; narrow the question scope and retry")
 		}
 		overhead := EstimateInputTokens(llm.CompletionRequest{System: []string{summaryInstruction}, Messages: []llm.Message{llm.UserText("[Previous summary]\n" + prior + "\n[New material excerpt]\n")}})
-		chunkBytes := min(32000, b.window-2048-overhead-512) * 3
+		// Reserve MaxTokens (2048) plus a slack that must exceed the guard's
+		// 512 below, so a correctly-sized chunk always clears the guard even
+		// after EstimateInputTokens' integer *4/3 rounding on the combined
+		// prior+part message. Too small a slack lets a large first chunk trip
+		// the guard and abort compaction (seen when a short system prompt makes
+		// overhead small and the chunk correspondingly large).
+		chunkBytes := min(32000, b.window-2048-overhead-1024) * 3
 		if chunkBytes < 1024 {
 			return "", ErrContextBudget
 		}
