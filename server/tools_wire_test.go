@@ -7,7 +7,7 @@ import (
 
 	"github.com/dmagyar/artex/agent"
 	"github.com/dmagyar/artex/db"
-	actool "github.com/Autumn-27/norma/tool"
+	actool "github.com/dmagyar/norma/tool"
 )
 
 func names(tools []actool.CoreTool) map[string]actool.CoreTool {

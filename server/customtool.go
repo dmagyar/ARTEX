@@ -18,8 +18,8 @@ import (
 	"time"
 
 	"github.com/dmagyar/artex/db"
-	"github.com/Autumn-27/norma/permission"
-	actool "github.com/Autumn-27/norma/tool"
+	"github.com/dmagyar/norma/permission"
+	actool "github.com/dmagyar/norma/tool"
 )
 
 // This file implements the custom tool executor (docs/custom-tool-design.md). tools rows with

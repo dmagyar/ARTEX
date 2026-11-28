@@ -10,7 +10,7 @@ import (
 
 	"github.com/dmagyar/artex/agent"
 	"github.com/dmagyar/artex/db"
-	actool "github.com/Autumn-27/norma/tool"
+	actool "github.com/dmagyar/norma/tool"
 )
 
 func workflowCall(t *testing.T, ctx context.Context, tool actool.CoreTool, input any, wantError bool) string {

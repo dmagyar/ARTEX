@@ -12,8 +12,8 @@ import (
 	"time"
 
 	"github.com/dmagyar/artex/llmpool"
-	"github.com/Autumn-27/norma/harness"
-	"github.com/Autumn-27/norma/llm"
+	"github.com/dmagyar/norma/harness"
+	"github.com/dmagyar/norma/llm"
 )
 
 type fakeProvider struct {

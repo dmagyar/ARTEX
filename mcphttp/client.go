@@ -23,9 +23,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Autumn-27/norma/llm"
-	"github.com/Autumn-27/norma/permission"
-	actool "github.com/Autumn-27/norma/tool"
+	"github.com/dmagyar/norma/llm"
+	"github.com/dmagyar/norma/permission"
+	actool "github.com/dmagyar/norma/tool"
 )
 
 const protocolVersion = "2025-06-18"

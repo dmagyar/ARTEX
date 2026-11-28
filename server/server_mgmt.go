@@ -25,8 +25,8 @@ import (
 
 	"github.com/dmagyar/artex/agent"
 	"github.com/dmagyar/artex/db"
-	"github.com/Autumn-27/norma/llm"
-	"github.com/Autumn-27/norma/skill"
+	"github.com/dmagyar/norma/llm"
+	"github.com/dmagyar/norma/skill"
 )
 
 // validSkillName checks the agentskills.io name constraints, widened so a skill can

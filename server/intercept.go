@@ -15,7 +15,7 @@ import (
 	"github.com/dmagyar/artex/guard"
 	"github.com/dmagyar/artex/intercept"
 	"github.com/dmagyar/artex/llmrec"
-	"github.com/Autumn-27/norma/llm"
+	"github.com/dmagyar/norma/llm"
 )
 
 // judgeWorkerLane is the usage-ledger "worker" label for intercept fallback-judge

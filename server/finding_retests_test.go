@@ -17,8 +17,8 @@ import (
 	"github.com/dmagyar/artex/agent"
 	"github.com/dmagyar/artex/db"
 	"github.com/dmagyar/artex/intercept"
-	"github.com/Autumn-27/norma/llm"
-	actool "github.com/Autumn-27/norma/tool"
+	"github.com/dmagyar/norma/llm"
+	actool "github.com/dmagyar/norma/tool"
 )
 
 type retestProvider struct {

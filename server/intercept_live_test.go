@@ -11,7 +11,7 @@ import (
 	"github.com/dmagyar/artex/agent"
 	"github.com/dmagyar/artex/db"
 	"github.com/dmagyar/artex/intercept"
-	"github.com/Autumn-27/norma/llm"
+	"github.com/dmagyar/norma/llm"
 )
 
 // Opt-in model regression: sends synthetic review inputs only, never executes

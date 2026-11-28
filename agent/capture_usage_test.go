@@ -7,8 +7,8 @@ import (
 	"testing"
 
 	"github.com/dmagyar/artex/db"
-	"github.com/Autumn-27/norma/agentcore"
-	"github.com/Autumn-27/norma/llm"
+	"github.com/dmagyar/norma/agentcore"
+	"github.com/dmagyar/norma/llm"
 )
 
 type captureUsageProvider struct {

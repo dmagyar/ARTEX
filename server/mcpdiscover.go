@@ -8,8 +8,8 @@ import (
 
 	"github.com/dmagyar/artex/db"
 	"github.com/dmagyar/artex/mcphttp"
-	"github.com/Autumn-27/norma/mcp"
-	actool "github.com/Autumn-27/norma/tool"
+	"github.com/dmagyar/norma/mcp"
+	actool "github.com/dmagyar/norma/tool"
 )
 
 // mcpClient is the shared surface of a connected MCP server (stdio, Streamable HTTP,

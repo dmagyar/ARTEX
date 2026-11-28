@@ -8,8 +8,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/Autumn-27/norma/harness"
-	"github.com/Autumn-27/norma/llm"
+	"github.com/dmagyar/norma/harness"
+	"github.com/dmagyar/norma/llm"
 )
 
 func TestReasonHintCoversEveryTerminalReason(t *testing.T) {

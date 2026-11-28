@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/norma/harness"
+	"github.com/dmagyar/norma/harness"
 )
 
 // runTrace retains the latest tool call so an interrupted run can identify the

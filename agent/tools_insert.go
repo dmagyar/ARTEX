@@ -10,7 +10,7 @@ import (
 	"strings"
 
 	"github.com/dmagyar/artex/db"
-	actool "github.com/Autumn-27/norma/tool"
+	actool "github.com/dmagyar/norma/tool"
 )
 
 // assetInterceptCandidates extracts the domain/IP/URL candidate strings of one asset input item to be inserted,

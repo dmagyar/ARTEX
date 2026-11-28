@@ -13,8 +13,8 @@ import (
 
 	"github.com/dmagyar/artex/agent"
 	"github.com/dmagyar/artex/db"
-	"github.com/Autumn-27/norma/harness"
-	"github.com/Autumn-27/norma/llm"
+	"github.com/dmagyar/norma/harness"
+	"github.com/dmagyar/norma/llm"
 )
 
 type scriptedLLMProvider struct {

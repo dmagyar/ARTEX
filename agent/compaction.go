@@ -27,8 +27,8 @@ import (
 	"time"
 
 	"github.com/dmagyar/artex/db"
-	"github.com/Autumn-27/norma/llm"
-	"github.com/Autumn-27/norma/transcript"
+	"github.com/dmagyar/norma/llm"
+	"github.com/dmagyar/norma/transcript"
 )
 
 // Compactor performs background cold-node compaction for many explorations.

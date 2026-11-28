@@ -26,9 +26,9 @@ import (
 	"github.com/dmagyar/artex/llmrec"
 	"github.com/dmagyar/artex/report"
 	"github.com/dmagyar/artex/traffic"
-	"github.com/Autumn-27/norma/llm"
-	actool "github.com/Autumn-27/norma/tool"
-	"github.com/Autumn-27/norma/transcript"
+	"github.com/dmagyar/norma/llm"
+	actool "github.com/dmagyar/norma/tool"
+	"github.com/dmagyar/norma/transcript"
 )
 
 // BuildVersion is the backend application version, injected from cmd/artex at

@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"github.com/dmagyar/artex/sidequestion"
-	"github.com/Autumn-27/norma/llm"
+	"github.com/dmagyar/norma/llm"
 )
 
 func sideFixture(t *testing.T) (*DB, sidequestion.Snapshot) {

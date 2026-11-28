@@ -9,9 +9,9 @@ import (
 	"github.com/dmagyar/artex/db"
 	"github.com/dmagyar/artex/intercept"
 	"github.com/dmagyar/artex/sidequestion"
-	"github.com/Autumn-27/norma/agentcore"
-	"github.com/Autumn-27/norma/harness"
-	"github.com/Autumn-27/norma/llm"
+	"github.com/dmagyar/norma/agentcore"
+	"github.com/dmagyar/norma/harness"
+	"github.com/dmagyar/norma/llm"
 )
 
 // captureRun drives one agent turn-to-completion over Session.Prompt and emits a

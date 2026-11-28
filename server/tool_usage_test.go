@@ -6,7 +6,7 @@ import (
 	"errors"
 	"testing"
 
-	actool "github.com/Autumn-27/norma/tool"
+	actool "github.com/dmagyar/norma/tool"
 
 	"github.com/dmagyar/artex/agent"
 	"github.com/dmagyar/artex/db"

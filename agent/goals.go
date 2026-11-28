@@ -7,11 +7,11 @@ import (
 	"strings"
 
 	"github.com/dmagyar/artex/db"
-	"github.com/Autumn-27/norma/agentcore"
-	"github.com/Autumn-27/norma/llm"
-	acperm "github.com/Autumn-27/norma/permission"
-	actool "github.com/Autumn-27/norma/tool"
-	"github.com/Autumn-27/norma/transcript"
+	"github.com/dmagyar/norma/agentcore"
+	"github.com/dmagyar/norma/llm"
+	acperm "github.com/dmagyar/norma/permission"
+	actool "github.com/dmagyar/norma/tool"
+	"github.com/dmagyar/norma/transcript"
 )
 
 // goalsDefaultTmpl is the built-in EDITABLE body (section [A]) of the goals-decomposer

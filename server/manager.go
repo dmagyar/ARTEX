@@ -20,7 +20,7 @@ import (
 	"github.com/dmagyar/artex/guard"
 	"github.com/dmagyar/artex/intercept"
 	"github.com/dmagyar/artex/traffic"
-	actool "github.com/Autumn-27/norma/tool"
+	actool "github.com/dmagyar/norma/tool"
 )
 
 // Task is one engagement: a description + goal + its own exploration store,

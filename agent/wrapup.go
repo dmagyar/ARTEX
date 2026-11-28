@@ -3,7 +3,7 @@ package agent
 import (
 	"strings"
 
-	"github.com/Autumn-27/norma/harness"
+	"github.com/dmagyar/norma/harness"
 )
 
 // The wrap-up prompt (wrap-up / settlement prompt): when an agent is terminated for

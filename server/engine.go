@@ -14,8 +14,8 @@ import (
 	"github.com/dmagyar/artex/agent"
 	"github.com/dmagyar/artex/db"
 	"github.com/dmagyar/artex/intercept"
-	"github.com/Autumn-27/norma/harness"
-	"github.com/Autumn-27/norma/llm"
+	"github.com/dmagyar/norma/harness"
+	"github.com/dmagyar/norma/llm"
 	"github.com/jackc/pgx/v5/pgconn"
 )
 

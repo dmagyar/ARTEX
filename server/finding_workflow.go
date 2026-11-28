@@ -11,7 +11,7 @@ import (
 	"github.com/dmagyar/artex/agent"
 	"github.com/dmagyar/artex/db"
 	"github.com/dmagyar/artex/traffic"
-	actool "github.com/Autumn-27/norma/tool"
+	actool "github.com/dmagyar/norma/tool"
 )
 
 func (s *Server) seedFindingWorkflowTools() {

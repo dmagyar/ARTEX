@@ -8,8 +8,8 @@ import (
 	"strings"
 
 	"github.com/dmagyar/artex/db"
-	acperm "github.com/Autumn-27/norma/permission"
-	actool "github.com/Autumn-27/norma/tool"
+	acperm "github.com/dmagyar/norma/permission"
+	actool "github.com/dmagyar/norma/tool"
 )
 
 // compactIntents distills intents to {id, summary, state, asset_ids, parents,

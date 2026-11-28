@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	"github.com/dmagyar/artex/db"
-	actool "github.com/Autumn-27/norma/tool"
+	actool "github.com/dmagyar/norma/tool"
 )
 
 const findingIDGuidance = "\n\n**Finding ID convention**: finding_id is the standalone finding record ID; finding_node_id is the exploration node ID. The id of list_findings / list_task_findings / node_detail / get_task_node_detail stays an exploration node ID — read the standalone number from the finding_id in the same response. get_finding_traffic / bind_finding_traffic use the standalone finding_id. The legacy update_finding_report still takes finding_node_id in its finding_id parameter. Don't use the number from report_finding's first line with the evidence tools, and don't guess at other numbers after an ID error."

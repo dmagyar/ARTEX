@@ -6,7 +6,7 @@ import (
 	"strings"
 
 	"github.com/dmagyar/artex/sidequestion"
-	"github.com/Autumn-27/norma/agentcore"
+	"github.com/dmagyar/norma/agentcore"
 )
 
 func attachSideCapture(ctx context.Context, opts *agentcore.Options) context.Context {

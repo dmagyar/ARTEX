@@ -15,7 +15,7 @@ import (
 	"time"
 
 	"github.com/dmagyar/artex/intercept"
-	"github.com/Autumn-27/norma/hook"
+	"github.com/dmagyar/norma/hook"
 )
 
 // AuditEntry records one gated tool call.

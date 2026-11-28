@@ -8,10 +8,10 @@ import (
 	"github.com/dmagyar/artex/db"
 	"github.com/dmagyar/artex/guard"
 	"github.com/dmagyar/artex/intercept"
-	"github.com/Autumn-27/norma/agentcore"
-	"github.com/Autumn-27/norma/llm"
-	"github.com/Autumn-27/norma/permission"
-	"github.com/Autumn-27/norma/tool"
+	"github.com/dmagyar/norma/agentcore"
+	"github.com/dmagyar/norma/llm"
+	"github.com/dmagyar/norma/permission"
+	"github.com/dmagyar/norma/tool"
 )
 
 // Exercise the actual SDK event -> hook -> execution -> result path. No real

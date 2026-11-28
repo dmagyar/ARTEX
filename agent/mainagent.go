@@ -6,11 +6,11 @@ import (
 
 	"github.com/dmagyar/artex/db"
 	"github.com/dmagyar/artex/intercept"
-	"github.com/Autumn-27/norma/agentcore"
-	"github.com/Autumn-27/norma/llm"
-	"github.com/Autumn-27/norma/permission"
-	actool "github.com/Autumn-27/norma/tool"
-	"github.com/Autumn-27/norma/transcript"
+	"github.com/dmagyar/norma/agentcore"
+	"github.com/dmagyar/norma/llm"
+	"github.com/dmagyar/norma/permission"
+	actool "github.com/dmagyar/norma/tool"
+	"github.com/dmagyar/norma/transcript"
 )
 
 // MainAgent is the thin human-interface orchestrator (docs §4.2 / §7). The human

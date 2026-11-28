@@ -9,7 +9,7 @@ import (
 	"strings"
 
 	"github.com/dmagyar/artex/db"
-	actool "github.com/Autumn-27/norma/tool"
+	actool "github.com/dmagyar/norma/tool"
 )
 
 // Platform operation tools (for the built-in Auto agent): create/edit skills, custom tools and

@@ -7,7 +7,7 @@ import (
 	"github.com/dmagyar/artex/agent"
 	"github.com/dmagyar/artex/db"
 	"github.com/dmagyar/artex/llmpool"
-	"github.com/Autumn-27/norma/llm"
+	"github.com/dmagyar/norma/llm"
 )
 
 // Server-side wiring for LLM round-robin (failover). See the design in

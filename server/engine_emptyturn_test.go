@@ -5,7 +5,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/Autumn-27/norma/llm"
+	"github.com/dmagyar/norma/llm"
 )
 
 // Detection and continuation of idle turns (thinking only, no text and no tools), see steerHooks.Stop.
