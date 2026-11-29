@@ -22,7 +22,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dmagyar/artex/db"
+	"github.com/dmagyar/brtex/db"
 )
 
 // ctxKey is the unexported context key type to avoid collisions.

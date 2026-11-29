@@ -14,12 +14,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dmagyar/artex/agent"
-	pgdb "github.com/dmagyar/artex/db"
-	"github.com/dmagyar/artex/enrich"
-	"github.com/dmagyar/artex/guard"
-	"github.com/dmagyar/artex/intercept"
-	"github.com/dmagyar/artex/traffic"
+	"github.com/dmagyar/brtex/agent"
+	pgdb "github.com/dmagyar/brtex/db"
+	"github.com/dmagyar/brtex/enrich"
+	"github.com/dmagyar/brtex/guard"
+	"github.com/dmagyar/brtex/intercept"
+	"github.com/dmagyar/brtex/traffic"
 	actool "github.com/dmagyar/norma/tool"
 )
 

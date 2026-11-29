@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/dmagyar/artex/db"
+	"github.com/dmagyar/brtex/db"
 )
 
 const maxTaskAssetRequestBytes = 512 << 10

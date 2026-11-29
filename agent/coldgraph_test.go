@@ -3,7 +3,7 @@ package agent
 import (
 	"testing"
 
-	"github.com/dmagyar/artex/db"
+	"github.com/dmagyar/brtex/db"
 )
 
 // helper: intent/fact node

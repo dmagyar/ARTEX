@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dmagyar/artex/selfupdate"
+	"github.com/dmagyar/brtex/selfupdate"
 )
 
 // The HTTP surface for one-click updates from the page. All the real download/verify/swap-in
@@ -130,7 +130,7 @@ type updateProgress struct {
 // updateHub holds the progress of one update and broadcasts it to SSE subscribers.
 //
 // running doubles as the mutex: a second POST /api/update/apply during an update just gets a
-// 409, so two goroutines never write the same artex.new at once.
+// 409, so two goroutines never write the same brtex.new at once.
 type updateHub struct {
 	mu      sync.Mutex
 	running bool
@@ -325,7 +325,7 @@ func (s *Server) updateApply(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 202, map[string]any{"ok": true, "target": rel.TagName})
 }
 
-// updateRollback deliberately reverts to the previous version (the artex.old backup taken before the swap-in).
+// updateRollback deliberately reverts to the previous version (the brtex.old backup taken before the swap-in).
 func (s *Server) updateRollback(w http.ResponseWriter, r *http.Request) {
 	if _, running := updHub.snapshot(); running {
 		writeErr(w, 409, "An update is in progress; cannot roll back")

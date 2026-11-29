@@ -3,8 +3,8 @@ package server
 import (
 	"time"
 
-	"github.com/dmagyar/artex/agent"
-	"github.com/dmagyar/artex/db"
+	"github.com/dmagyar/brtex/agent"
+	"github.com/dmagyar/brtex/db"
 )
 
 // Server-side resolution of the retry policy — see docs/llm-retry-design.md. Of the five layers:

@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dmagyar/artex/db"
+	"github.com/dmagyar/brtex/db"
 )
 
 // Manual CRUD API for the Overview's "Constraint management" panel, plus resolution of the

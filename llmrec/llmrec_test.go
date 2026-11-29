@@ -6,7 +6,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/dmagyar/artex/db"
+	"github.com/dmagyar/brtex/db"
 	"github.com/dmagyar/norma/llm"
 	"github.com/dmagyar/norma/transcript"
 	"github.com/google/uuid"
@@ -83,9 +83,9 @@ func (meteredStreamProvider) Stream(context.Context, llm.CompletionRequest) iter
 }
 
 func TestSideUsageRecordedOnceOnConsumerCancellation(t *testing.T) {
-	dsn := os.Getenv("ARTEX_PG_DSN")
+	dsn := os.Getenv("BRTEX_PG_DSN")
 	if dsn == "" {
-		t.Skip("requires isolated ARTEX_PG_DSN")
+		t.Skip("requires isolated BRTEX_PG_DSN")
 	}
 	pg, err := db.Open(dsn)
 	if err != nil {

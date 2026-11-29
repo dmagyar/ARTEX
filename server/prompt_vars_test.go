@@ -3,7 +3,7 @@ package server
 import (
 	"testing"
 
-	"github.com/dmagyar/artex/db"
+	"github.com/dmagyar/brtex/db"
 )
 
 // A stored catalog entry that collides with a global runtime var (e.g. a legacy

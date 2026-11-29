@@ -40,7 +40,7 @@ const (
 type Progress func(ph Phase, pct int, msg string)
 
 // Stage downloads the current platform's release package from the given Release, verifies
-// it, and stages the new binary as artex.new.
+// it, and stages the new binary as brtex.new.
 //
 // It goes through the full zip rather than a bare binary for two reasons: the SHA256SUMS of
 // existing Releases only covers the zip anyway, so using the zip needs no CI change and stays
@@ -234,7 +234,7 @@ func get(ctx context.Context, c *http.Client, rawURL string) (io.ReadCloser, err
 	if err := checkURL(req.URL); err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "artex-selfupdate")
+	req.Header.Set("User-Agent", "brtex-selfupdate")
 	resp, err := c.Do(req)
 	if err != nil {
 		return nil, err
@@ -246,16 +246,16 @@ func get(ctx context.Context, c *http.Client, rawURL string) (io.ReadCloser, err
 	return resp.Body, nil
 }
 
-// extractBinary pulls the artex executable out of the release package.
+// extractBinary pulls the brtex executable out of the release package.
 //
-// The layout inside is artex-<version>-<os>-<arch>/artex, but this matches on the **base
+// The layout inside is brtex-<version>-<os>-<arch>/brtex, but this matches on the **base
 // name** rather than assembling the full path: the version number appears once inside the
 // package name, and a single mistyped character would fail the whole upgrade, so searching by
 // base name absorbs changes more gracefully.
 func extractBinary(zipPath, dst string) error {
-	want := "artex"
+	want := "brtex"
 	if runtime.GOOS == "windows" {
-		want = "artex.exe"
+		want = "brtex.exe"
 	}
 	zr, err := zip.OpenReader(zipPath)
 	if err != nil {
@@ -298,7 +298,7 @@ func extractBinary(zipPath, dst string) error {
 // as non-root or placing the binary in a system directory would only fail at the moment of
 // swapping, after tens of MB had already downloaded.
 func checkWritable(dir string) error {
-	probe, err := os.CreateTemp(dir, ".artex-update-probe-*")
+	probe, err := os.CreateTemp(dir, ".brtex-update-probe-*")
 	if err != nil {
 		return fmt.Errorf("program directory %s is not writable, cannot auto-update (check permissions or upgrade manually): %w", dir, err)
 	}

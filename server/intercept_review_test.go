@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dmagyar/artex/db"
-	"github.com/dmagyar/artex/intercept"
+	"github.com/dmagyar/brtex/db"
+	"github.com/dmagyar/brtex/intercept"
 	"github.com/dmagyar/norma/llm"
 )
 

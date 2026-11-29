@@ -1,4 +1,4 @@
-// Package selfupdate implements ARTEX's one-click update from the web page: it pulls the
+// Package selfupdate implements BRTEX's one-click update from the web page: it pulls the
 // new binary from a GitHub Release, verifies and stages it, then swaps it in atomically on
 // the next startup.
 //
@@ -15,13 +15,13 @@
 //
 // One complete upgrade spans three process starts:
 //
-//	① the old server receives /api/update/apply → download + verify → stage artex.new → exit 75
-//	② the script raises the old version again → Bootstrap finds artex.new → verify + smoke → swap → exit 75
+//	① the old server receives /api/update/apply → download + verify → stage brtex.new → exit 75
+//	② the script raises the old version again → Bootstrap finds brtex.new → verify + smoke → swap → exit 75
 //	③ the script raises it again, now the new version → Bootstrap counts one attempt → clears the marker after a successful start
 //
 // Any step that fails falls back to the old version: at ② a failed verification deletes
 // the staged file and keeps running the old version; at ③ three consecutive runs that never
-// reach clearing the marker (it crashes as soon as it starts) automatically puts artex.old
+// reach clearing the marker (it crashes as soon as it starts) automatically puts brtex.old
 // back.
 package selfupdate
 
@@ -51,11 +51,11 @@ const maxAttempts = 3
 // break the swap logic outright.
 type Paths struct {
 	Dir     string // the directory holding the executable
-	Current string // the binary currently running           artex      / artex.exe
-	New     string // the staged new version                 artex.new  / artex.new.exe
-	Sum     string // sha256 of the new version (hex)        artex.new.sha256 / artex.new.exe.sha256
-	Old     string // the old version backed up before swapping artex.old / artex.old.exe
-	Marker  string // upgrade state marker                   artex.upgrade.json
+	Current string // the binary currently running           brtex      / brtex.exe
+	New     string // the staged new version                 brtex.new  / brtex.new.exe
+	Sum     string // sha256 of the new version (hex)        brtex.new.sha256 / brtex.new.exe.sha256
+	Old     string // the old version backed up before swapping brtex.old / brtex.old.exe
+	Marker  string // upgrade state marker                   brtex.upgrade.json
 }
 
 // ResolvePaths derives every upgrade path from the current executable.
@@ -117,7 +117,7 @@ func writeMarker(path string, m marker) error {
 }
 
 // cleanStaged removes the staged file. A successful swap, a failed verification and a user
-// cancellation all come through it, so a leftover artex.new cannot be retried on the next
+// cancellation all come through it, so a leftover brtex.new cannot be retried on the next
 // startup.
 func cleanStaged(p Paths) {
 	_ = os.Remove(p.New)

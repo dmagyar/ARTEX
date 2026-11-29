@@ -10,12 +10,12 @@ Fixed 2026-09-11. The original implementation treated the character count of the
 - [OpenCode session compaction](https://github.com/anomalyco/opencode/blob/b3f1a96c6dd7adeb28b36dd11add1998fc84d67b/packages/core/src/session/compaction.ts): full-request estimation, output/buffer reserve, recent content plus a rolling summary, toolless summary requests; that implementation defaults to a recent budget of 8000 and a summary output cap of 4096 tokens.
 - [OpenCode overflow recovery](https://github.com/anomalyco/opencode/blob/b3f1a96c6dd7adeb28b36dd11add1998fc84d67b/packages/core/src/session/runner/llm.ts): attempts overflow recovery only when the assistant has not begun outputting, and a recovered call does not re-enter the same overflow-recovery path.
 
-ARTEX borrows the independent output budget, recent content plus rolling summary, and bounded recovery approaches. It keeps norma v0.3.6's structured messages and tool pairing, does not copy Grok's text extraction, and does not write OpenCode's main-session compaction events into ARTEX's main transcript.
+BRTEX borrows the independent output budget, recent content plus rolling summary, and bounded recovery approaches. It keeps norma v0.3.6's structured messages and tool pairing, does not copy Grok's text extraction, and does not write OpenCode's main-session compaction events into BRTEX's main transcript.
 
 ## Request budget and execution
 
 - Messages reuse norma's per-content-block UTF-8 byte estimate and 4/3 margin; the system prompt, tool schema, and message-envelope overhead are counted in as well. The estimate is not the model's exact token count.
-- The side-question output defaults to at most 8192 tokens, and also never exceeds the output cap already set in the main config. The server environment variable `ARTEX_BTW_MAX_OUTPUT_TOKENS` sets a cap in the 256–32768 range; it never changes the product's default model or main-task parameters.
+- The side-question output defaults to at most 8192 tokens, and also never exceeds the output cap already set in the main config. The server environment variable `BRTEX_BTW_MAX_OUTPUT_TOKENS` sets a cap in the 256–32768 range; it never changes the product's default model or main-task parameters.
 - The input budget is the context window minus the output cap and a safety margin; an unknown window uses the platform default of 200K. The safety margin is 5% of the window, minimum 128 and maximum 8192 tokens.
 - Successful QA are loaded in ascending-ordinal batches of at most 20 groups. At most 20 groups of original text are kept, their token budget at most 1/4 of the input budget and no more than 16K.
 - Excess QA are folded into a rolling summary. The summary carries its historical provenance and context time; historical assistant answers are not the same as new tool evidence, and on conflict the latest main snapshot takes precedence.
@@ -48,9 +48,9 @@ Validation commands (using an isolated test database only):
 
 ```sh
 go test -race ./sidequestion ./db ./server -run 'TestSide|TestCheckpoint|TestSnapshot|TestBuildRequest|TestService|TestMainSide|TestTaskArchive' -count=1
-go build ./cmd/artex
+go build ./cmd/brtex
 npx tsc --noEmit
 npm run build -- --webpack
 ```
 
-The front-end production build used an isolated copy to avoid overwriting the current preview's `.next`. The candidate service was at `/private/tmp/artex-btw-budget-candidate`, copied to `/private/tmp/artex-btw-preview/artex` and started; the original binary was backed up as `artex.before-context-budget` in the same directory.
+The front-end production build used an isolated copy to avoid overwriting the current preview's `.next`. The candidate service was at `/private/tmp/brtex-btw-budget-candidate`, copied to `/private/tmp/brtex-btw-preview/brtex` and started; the original binary was backed up as `brtex.before-context-budget` in the same directory.

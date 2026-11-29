@@ -30,7 +30,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/dmagyar/artex/db"
+	"github.com/dmagyar/brtex/db"
 	"github.com/dmagyar/norma/permission"
 	actool "github.com/dmagyar/norma/tool"
 	mproxy "github.com/lqqyt2423/go-mitmproxy/proxy"

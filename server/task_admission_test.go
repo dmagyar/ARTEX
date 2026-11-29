@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dmagyar/artex/agent"
-	"github.com/dmagyar/artex/db"
+	"github.com/dmagyar/brtex/agent"
+	"github.com/dmagyar/brtex/db"
 )
 
 func newAdmissionTestServer(m *Manager, available func(*Task) bool) *Server {

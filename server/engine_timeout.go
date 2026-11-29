@@ -8,8 +8,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/dmagyar/artex/agent"
-	"github.com/dmagyar/artex/db"
+	"github.com/dmagyar/brtex/agent"
+	"github.com/dmagyar/brtex/db"
 )
 
 // Task-level timeout coordinator (see docs/task-timeout-and-wrapup-design.md §4/§8.5).

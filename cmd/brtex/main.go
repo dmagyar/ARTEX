@@ -1,4 +1,4 @@
-// Command artex runs the ARTEX backend: the dual SQLite graph stores,
+// Command brtex runs the BRTEX backend: the dual SQLite graph stores,
 // the event-driven exploration engine, and the JSON HTTP API consumed by the
 // shadcn/ui frontend.
 package main
@@ -16,10 +16,10 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/dmagyar/artex/agent"
-	"github.com/dmagyar/artex/config"
-	"github.com/dmagyar/artex/selfupdate"
-	"github.com/dmagyar/artex/server"
+	"github.com/dmagyar/brtex/agent"
+	"github.com/dmagyar/brtex/config"
+	"github.com/dmagyar/brtex/selfupdate"
+	"github.com/dmagyar/brtex/server"
 )
 
 // version is the build version, injected at release time via
@@ -87,7 +87,7 @@ func run() int {
 	if _, e := os.Stat(cfgPath); e == nil {
 		log.Printf("[config] config file: %s", cfgPath)
 	} else {
-		log.Printf("[config] config file: %s (does not exist — will only try the ARTEX_PG_DSN environment variable)", cfgPath)
+		log.Printf("[config] config file: %s (does not exist — will only try the BRTEX_PG_DSN environment variable)", cfgPath)
 	}
 
 	sigCtx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -120,7 +120,7 @@ func run() int {
 	}
 
 	go func() {
-		log.Printf("ARTEX %s backend listening on %s (data=%s, workers=%d)", version, *addr, *dataDir, mgr.Workers())
+		log.Printf("BRTEX %s backend listening on %s (data=%s, workers=%d)", version, *addr, *dataDir, mgr.Workers())
 		if err := httpSrv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			log.Fatalf("serve: %v", err)
 		}

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dmagyar/artex/db"
+	"github.com/dmagyar/brtex/db"
 )
 
 // Rendering used by the findings page "Export" action: turns a batch of findings table

@@ -5,7 +5,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/dmagyar/artex/db"
+	"github.com/dmagyar/brtex/db"
 	_ "github.com/jackc/pgx/v5/stdlib"
 )
 

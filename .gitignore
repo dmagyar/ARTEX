@@ -35,13 +35,13 @@ Thumbs.db
 .claude/
 
 # single-binary build with the frontend embedded
-/artex
+/brtex
 # intermediate files one-click update leaves next to the executable (staging / backup / failed version / upgrade marker)
-/artex.new
-/artex.new.sha256
-/artex.old
-/artex.failed
-/artex.upgrade.json
+/brtex.new
+/brtex.new.sha256
+/brtex.old
+/brtex.failed
+/brtex.upgrade.json
 /server/webui/dist/
 /dist/
 

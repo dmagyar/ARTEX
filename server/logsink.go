@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dmagyar/artex/db"
+	"github.com/dmagyar/brtex/db"
 )
 
 // LogLine is one captured backend log entry exposed by the /api/logs endpoints.

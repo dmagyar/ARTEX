@@ -1,4 +1,4 @@
-// ARTEX domain model — types used across the UI.
+// BRTEX domain model — types used across the UI.
 // Derived from the functional spec (section 7: key data shapes).
 
 export type TaskStatus = "created" | "queued" | "running" | "paused" | "done" | "failed" | "timeout";
@@ -1579,7 +1579,7 @@ export interface UpdateCheck {
   os: string;
   arch: string;
   repo: string;
-  /** Whether a previous version (artex.old) exists to roll back to. */
+  /** Whether a previous version (brtex.old) exists to roll back to. */
   has_backup: boolean;
   /** The outcome of the self-update bootstrap at this startup (swap failed / rolled back, etc.); empty when nothing happened. */
   boot_notice?: string;

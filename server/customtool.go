@@ -17,7 +17,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dmagyar/artex/db"
+	"github.com/dmagyar/brtex/db"
 	"github.com/dmagyar/norma/permission"
 	actool "github.com/dmagyar/norma/tool"
 )

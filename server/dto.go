@@ -6,12 +6,12 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/dmagyar/artex/db"
-	"github.com/dmagyar/artex/traffic"
+	"github.com/dmagyar/brtex/db"
+	"github.com/dmagyar/brtex/traffic"
 )
 
 // DTO/serialization layer: each handler emits EXACTLY the frontend's spec shapes
-// (artex/web/src/lib/types.ts). These reshape db package structs so the
+// (brtex/web/src/lib/types.ts). These reshape db package structs so the
 // internal DB model never leaks over the API. The db structs and the frontend are
 // the canonical contracts; this file maps one onto the other.
 

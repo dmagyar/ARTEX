@@ -68,7 +68,7 @@ export default function LoginPage() {
     setLoading(true);
     setError("");
     try {
-      const { token } = await api.login("ARTEX", password);
+      const { token } = await api.login("BRTEX", password);
       auth.setToken(token);
       window.location.replace("/function/tasks");
     } catch {
@@ -95,7 +95,7 @@ export default function LoginPage() {
           <div className="absolute size-60 rounded-full border border-primary-foreground/15" />
           <div className="absolute size-40 rounded-full border border-primary-foreground/20" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.png" alt="ARTEX" width={160} height={160} className="relative brightness-0 invert" />
+          <img src="/logo.png" alt="BRTEX" width={160} height={160} className="relative brightness-0 invert" />
         </div>
       </div>
 
@@ -104,12 +104,12 @@ export default function LoginPage() {
         <div className="w-full max-w-md space-y-10 py-24 lg:py-32">
           <div className="space-y-4 text-center">
             <h2 className="text-2xl font-medium tracking-tight">Log in</h2>
-            <p className="mx-auto max-w-xl text-muted-foreground">Welcome back, please enter your password to continue ARTEX</p>
+            <p className="mx-auto max-w-xl text-muted-foreground">Welcome back, please enter your password to continue BRTEX</p>
           </div>
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div className="space-y-1.5">
               <Label htmlFor="username">Username</Label>
-              <Input id="username" value="ARTEX" readOnly className="bg-muted text-muted-foreground" />
+              <Input id="username" value="BRTEX" readOnly className="bg-muted text-muted-foreground" />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="password">Password</Label>
@@ -156,7 +156,7 @@ export default function LoginPage() {
               <ShieldCheck className="size-5" />
             </div>
             <div className="space-y-0.5">
-              <DialogTitle className="text-base">ARTEX Usage notice and disclaimer</DialogTitle>
+              <DialogTitle className="text-base">BRTEX Usage notice and disclaimer</DialogTitle>
               <p className="text-xs text-muted-foreground">
                 Version v1.0 · Effective date 2026-09-18 · Please read all terms below completely before logging in
               </p>
@@ -169,7 +169,7 @@ export default function LoginPage() {
             className="max-h-[60vh] space-y-5 overflow-y-auto px-6 py-5 text-sm leading-relaxed text-muted-foreground"
           >
             <p className="rounded-lg border bg-muted/40 p-3 text-foreground/80">
-              This 'Usage Notice and Disclaimer' ("this Statement") refers to the agreement between you and the ARTEX
+              This 'Usage Notice and Disclaimer' ("this Statement") refers to the agreement between you and the BRTEX
               project authors and contributors regarding the use of this software. Please read carefully and fully understand all terms before using, especially the disclaimer, liability limitations, and prohibited clauses highlighted in bold or colored blocks.
               <span className="font-medium text-foreground">
                 {" "}
@@ -185,7 +185,7 @@ export default function LoginPage() {
                 Article 1 · Definitions and Open Source License
               </h4>
               <p className="pl-7">
-                This software (ARTEX) is based on GNU Affero General Public License
+                This software (BRTEX) is based on GNU Affero General Public License
                 v3.0 (AGPL-3.0), an open-source license. You may freely use, copy, modify, and distribute this software under its terms; however, any derivative works (including online services provided to third parties) must also be
                 released under the same AGPL-3.0 license, with full source code provided to users. The complete AGPL-3.0 terms are in the accompanying LICENSE file.
               </p>

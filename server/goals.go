@@ -8,8 +8,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dmagyar/artex/agent"
-	"github.com/dmagyar/artex/db"
+	"github.com/dmagyar/brtex/agent"
+	"github.com/dmagyar/brtex/db"
 )
 
 type goalSpec struct {

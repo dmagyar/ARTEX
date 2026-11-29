@@ -27,7 +27,7 @@ export const useLocale = create<LocaleState>()(
       },
     }),
     {
-      name: "artex-locale",
+      name: "brtex-locale",
       skipHydration: true,
       storage: createJSONStorage(() => {
         if (typeof window !== "undefined") {

@@ -6,8 +6,8 @@ import (
 	"log"
 	"time"
 
-	"github.com/dmagyar/artex/db"
-	"github.com/dmagyar/artex/mcphttp"
+	"github.com/dmagyar/brtex/db"
+	"github.com/dmagyar/brtex/mcphttp"
 	"github.com/dmagyar/norma/mcp"
 	actool "github.com/dmagyar/norma/tool"
 )

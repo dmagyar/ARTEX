@@ -19,7 +19,7 @@ import (
 	"fmt"
 	"sort"
 
-	"github.com/dmagyar/artex/db"
+	"github.com/dmagyar/brtex/db"
 )
 
 // cgNode is the minimal node view the cold-graph algorithms need.

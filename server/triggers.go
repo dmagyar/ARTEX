@@ -3,7 +3,7 @@ package server
 import (
 	"net/http"
 
-	"github.com/dmagyar/artex/db"
+	"github.com/dmagyar/brtex/db"
 )
 
 // ---------- P3 agent triggers (custom agents only) ----------

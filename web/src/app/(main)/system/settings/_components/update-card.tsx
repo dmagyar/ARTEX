@@ -72,7 +72,7 @@ export function UpdateCard() {
   // Poll /api/health until the version number changes.
   //
   // The test has to be "the version changed", not "it answers again": during the swap the old version briefly comes back up
-  // once (that run only replaces the binary with artex.new and exits immediately), so checking connectivity alone would report success by mistake.
+  // once (that run only replaces the binary with brtex.new and exits immediately), so checking connectivity alone would report success by mistake.
   const waitForNewVersion = React.useCallback(async (fromVersion: string) => {
     setRestarting(true);
     const deadline = Date.now() + RESTART_TIMEOUT_MS;
@@ -94,7 +94,7 @@ export function UpdateCard() {
       }
     }
     setRestarting(false);
-    toast.error("Service restart timed out. Check backend logs or confirm artex is started via start.sh / start.bat.");
+    toast.error("Service restart timed out. Check backend logs or confirm brtex is started via start.sh / start.bat.");
   }, []);
 
   // Subscribe to update progress. SSE doesn't go through Next's /api rewrite (that layer buffers, so events never get pushed out).
@@ -270,7 +270,7 @@ export function UpdateCard() {
             Docker Only replaces the program itself, does not update toolchains such as playwright / nmap in the image, and
             <span className="font-mono"> docker compose up -d </span>
             Rebuilding the container reverts to the image's default version. To upgrade the image together, please execute
-            <span className="font-mono"> docker compose pull artex &amp;&amp; docker compose up -d artex</span>.
+            <span className="font-mono"> docker compose pull brtex &amp;&amp; docker compose up -d brtex</span>.
           </p>
         )}
 
@@ -306,7 +306,7 @@ export function UpdateCard() {
 
         <p className="text-xs text-muted-foreground">
           One-click update dependencies; daemon script restarts the program. Please use <span className="font-mono">start.sh</span>(Windows For
-          <span className="font-mono"> start.bat</span>) Start ARTEX; when running the artex binary directly, the program won’t be automatically respawned after exit.
+          <span className="font-mono"> start.bat</span>) Start BRTEX; when running the brtex binary directly, the program won’t be automatically respawned after exit.
         </p>
       </CardContent>
     </Card>

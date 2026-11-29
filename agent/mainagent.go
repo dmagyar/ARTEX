@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/dmagyar/artex/db"
-	"github.com/dmagyar/artex/intercept"
+	"github.com/dmagyar/brtex/db"
+	"github.com/dmagyar/brtex/intercept"
 	"github.com/dmagyar/norma/agentcore"
 	"github.com/dmagyar/norma/llm"
 	"github.com/dmagyar/norma/permission"

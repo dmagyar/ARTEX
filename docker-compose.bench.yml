@@ -1,5 +1,5 @@
-# ARTEX Tencent TSec Benchmark evaluation image — one-click local build + run.
-# Independent of the production docker-compose.yml (multi-service: artex+postgres).
+# BRTEX Tencent TSec Benchmark evaluation image — one-click local build + run.
+# Independent of the production docker-compose.yml (multi-service: brtex+postgres).
 # Usage:
 #   cp bench/.env.example bench/.env   # Fill in LLM_API_KEY / BENCHMARK_TOKEN, etc.
 #   docker compose -f docker-compose.bench.yml up --build      # Build and run in the foreground (see logs)
@@ -9,12 +9,12 @@
 # Browser: http://localhost:8787 (log in with ADMIN_PASSWORD)
 
 services:
-  artex-bench:
+  brtex-bench:
     build:
       context: .
       dockerfile: Dockerfile.bench
-    image: artex-bench:latest
-    container_name: artex-bench
+    image: brtex-bench:latest
+    container_name: brtex-bench
     env_file:
       - bench/.env
     # Share the network with the physical machine: the container uses the host network stack directly and can reach target networks on the host/VPN.
@@ -24,4 +24,4 @@ services:
     restart: "no"
 
 volumes:
-  artex_bench_data:
+  brtex_bench_data:

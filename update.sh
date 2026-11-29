@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# ARTEX update script: (1) Docker update (pull the new image and rebuild)  (2) local build update (rebuild the binary)
+# BRTEX update script: (1) Docker update (pull the new image and rebuild)  (2) local build update (rebuild the binary)
 # Pairs with install.sh: install handles the first-time landing, update handles upgrading to a new version.
-# DB migrations need no manual step — every time artex starts it idempotently re-runs schema.sql (including
+# DB migrations need no manual step — every time brtex starts it idempotently re-runs schema.sql (including
 # ADD COLUMN / CREATE INDEX IF NOT EXISTS), so "restart is the migration". Data (the pgdata volume, ./data,
 # ./skills) is unaffected.
 set -euo pipefail
@@ -28,27 +28,27 @@ update_docker(){
     || die "docker / docker compose not detected, install and deploy with ./install.sh first"
   [ -f .env ] || die ".env not found, run ./install.sh to complete the first-time deploy first"
 
-  # Optional: upgrade to a specific version tag (leave blank to keep the ARTEX_TAG in .env, which defaults to latest)
+  # Optional: upgrade to a specific version tag (leave blank to keep the BRTEX_TAG in .env, which defaults to latest)
   local tag; tag="$(ask 'Target image tag (Enter to keep .env / latest)' '')"
   if [ -n "$tag" ]; then
-    if grep -q '^ARTEX_TAG=' .env; then
-      sed -i.bak "s|^ARTEX_TAG=.*|ARTEX_TAG=${tag}|" .env && rm -f .env.bak
+    if grep -q '^BRTEX_TAG=' .env; then
+      sed -i.bak "s|^BRTEX_TAG=.*|BRTEX_TAG=${tag}|" .env && rm -f .env.bak
     else
-      printf '\nARTEX_TAG=%s\n' "$tag" >> .env
+      printf '\nBRTEX_TAG=%s\n' "$tag" >> .env
     fi
-    ok "ARTEX_TAG set to ${tag}"
+    ok "BRTEX_TAG set to ${tag}"
   fi
 
-  # Touch only artex: postgres is the fixed 16-alpine and doesn't need to be upgraded with it
+  # Touch only brtex: postgres is the fixed 16-alpine and doesn't need to be upgraded with it
   # (pulling it just wastes bandwidth, and a major-version change would carry compatibility risk too).
-  # artex declares depends_on postgres, so an `up` naming the service will start pg automatically if it
+  # brtex declares depends_on postgres, so an `up` naming the service will start pg automatically if it
   # isn't running, and leave an already-running one untouched without rebuilding it.
-  info "Pulling the new image (artex only)…"
-  docker compose pull artex
-  info "Recreating and starting (artex migrates the schema automatically on restart)…"
-  docker compose up -d artex
+  info "Pulling the new image (brtex only)…"
+  docker compose pull brtex
+  info "Recreating and starting (brtex migrates the schema automatically on restart)…"
+  docker compose up -d brtex
   ok "Update complete → http://localhost:8787"
-  info "View logs: docker compose logs -f artex"
+  info "View logs: docker compose logs -f brtex"
   info "Clean up old images (optional): docker image prune -f"
 }
 
@@ -63,17 +63,17 @@ update_local(){
     ( cd web && npm ci && npm run build:static )
     rm -rf server/webui/dist && cp -r web/out server/webui/dist
     info "Recompiling the single embedded binary…"
-    CGO_ENABLED=0 go build -tags embedui -trimpath -o artex ./cmd/artex
+    CGO_ENABLED=0 go build -tags embedui -trimpath -o brtex ./cmd/brtex
   else
     warn "npm not found: building a backend **without the embedded frontend** (the frontend needs `npm run dev` run separately)"
-    CGO_ENABLED=0 go build -o artex ./cmd/artex
+    CGO_ENABLED=0 go build -o brtex ./cmd/brtex
   fi
-  ok "Build complete → ./artex"
-  warn "Restart the running artex process for this to take effect (the schema migrates automatically on restart)"
+  ok "Build complete → ./brtex"
+  warn "Restart the running brtex process for this to take effect (the schema migrates automatically on restart)"
 }
 
 echo "=============================="
-echo "  ARTEX update"
+echo "  BRTEX update"
 echo "  1) Docker update (pull the new image and rebuild)"
 echo "  2) Local update (rebuild with go)"
 echo "=============================="

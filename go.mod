@@ -1,4 +1,4 @@
-module github.com/dmagyar/artex
+module github.com/dmagyar/brtex
 
 go 1.26.3
 

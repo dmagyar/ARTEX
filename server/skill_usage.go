@@ -10,8 +10,8 @@ import (
 	"github.com/dmagyar/norma/skill"
 	actool "github.com/dmagyar/norma/tool"
 
-	"github.com/dmagyar/artex/agent"
-	"github.com/dmagyar/artex/db"
+	"github.com/dmagyar/brtex/agent"
+	"github.com/dmagyar/brtex/db"
 )
 
 // maxLedgerSkillName caps the skill name stored for a MISS — that string comes

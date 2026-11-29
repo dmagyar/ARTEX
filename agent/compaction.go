@@ -26,7 +26,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dmagyar/artex/db"
+	"github.com/dmagyar/brtex/db"
 	"github.com/dmagyar/norma/llm"
 	"github.com/dmagyar/norma/transcript"
 )

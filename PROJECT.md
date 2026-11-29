@@ -1,11 +1,11 @@
-# ARTEX — Project Guide
+# BRTEX — Project Guide
 
-A detailed, developer-oriented explanation of how ARTEX works: its architecture,
+A detailed, developer-oriented explanation of how BRTEX works: its architecture,
 data model, autonomous agent loop, safety controls, and how to build, run, and
 extend it. For install/upgrade quick-starts see [README.md](README.md); for
 release history see [CHANGELOG.md](CHANGELOG.md).
 
-> ARTEX is an **LLM-driven autonomous penetration-testing system**. It is a
+> BRTEX is an **LLM-driven autonomous penetration-testing system**. It is a
 > single Go binary (with the Next.js UI embedded) backed by PostgreSQL. Given a
 > target and a goal, it plans and executes reconnaissance and exploitation on its
 > own, records everything it does, and surfaces findings — with human-in-the-loop
@@ -13,10 +13,10 @@ release history see [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
-## 1. What ARTEX does
+## 1. What BRTEX does
 
 You create a **task** ("get admin on `https://acme.example`", "capture the flag on
-box X"). ARTEX then runs an autonomous loop that:
+box X"). BRTEX then runs an autonomous loop that:
 
 1. **Decomposes** the request into concrete, verifiable goals and extracts the
    authorized scope.
@@ -63,7 +63,7 @@ external **`norma` SDK** — a separate, third-party Go module (see
 
 ## 3. The dual-graph data model (the core idea)
 
-Everything ARTEX knows lives in two graphs in PostgreSQL. Understanding them is
+Everything BRTEX knows lives in two graphs in PostgreSQL. Understanding them is
 the key to understanding the whole system.
 
 ### Asset graph (global, shared across tasks)
@@ -80,7 +80,7 @@ Tables: `assets`, `companies`, `company_scope`, `task_scope`, `task_asset_links`
 ### Exploration graph (per task)
 Nodes capture reasoning and results: `goal`, `intent`, `fact`, `finding`, `hint`.
 Edges form a **provenance chain**: `spawns`, `derived_from`, `yields`, `proves`.
-This lets ARTEX answer "which fact spawned which intent, which intent produced
+This lets BRTEX answer "which fact spawned which intent, which intent produced
 which finding" and lets the planner avoid re-doing covered directions.
 
 Tables: `explorations`, `exploration_nodes`, `exploration_edges`,
@@ -100,7 +100,7 @@ is never dropped.
 
 ## 4. The agents
 
-ARTEX ships a fixed set of built-in agents (seeded into the `agents` table on
+BRTEX ships a fixed set of built-in agents (seeded into the `agents` table on
 start, keyed by a stable English `key`; their prompts live in `agent_prompts` and
 are user-editable in **Agent Management**). Each agent's prompt template is in
 `agent/*.go`.
@@ -183,7 +183,7 @@ layer). Major built-ins:
 
 ## 7. Safety controls
 
-ARTEX is dual-use software; several layers gate what agents can actually do.
+BRTEX is dual-use software; several layers gate what agents can actually do.
 
 ### Scope / whitelist
 `add_task_scope` records the authorized boundary. Targets outside allowed scope
@@ -289,23 +289,23 @@ LLM and update traffic.
 
 ### Build
 - Single binary: build the frontend static export, copy to `server/webui/dist`,
-  then `CGO_ENABLED=0 go build -tags embedui -o artex ./cmd/artex`.
+  then `CGO_ENABLED=0 go build -tags embedui -o brtex ./cmd/brtex`.
 - `build.sh --release` produces stripped, cross-platform release zips.
 - Go toolchain **1.26+**; Node **20+** for the frontend.
 
 ### Deploy
-- **Docker Compose** (`docker-compose.yml`): pulls `dmagyar/artex` + Postgres;
+- **Docker Compose** (`docker-compose.yml`): pulls `dmagyar/brtex` + Postgres;
   `./skills` and `./data` are mounted for persistence; served on **:8787**.
 - **Binary**: run via `start.sh` / `start.bat` (a supervising daemon — do **not**
-  run `./artex` directly; the start script interprets the exit code).
+  run `./brtex` directly; the start script interprets the exit code).
 
 ### Self-update protocol
 The one-click update (`selfupdate/`, UI System Settings) downloads the current
-platform's release from the **`dmagyar/ARTEX`** GitHub releases, verifies it
-against `SHA256SUMS`, smoke-tests it, and stages it as `artex.new`. The process
+platform's release from the **`dmagyar/BRTEX`** GitHub releases, verifies it
+against `SHA256SUMS`, smoke-tests it, and stages it as `brtex.new`. The process
 then exits with a dedicated **restart exit code (75)**; `start.sh` relaunches and
 the bootstrap swaps the new binary in. If the new build fails to start three
-times it rolls back to `artex.old` (keeping `artex.failed` for debugging). The
+times it rolls back to `brtex.old` (keeping `brtex.failed` for debugging). The
 updater only talks to a fixed allow-list of GitHub hosts over verified TLS — the
 release source is hard-coded (not configurable) because a settable update source
 would be a remote-code-execution channel.
@@ -316,7 +316,7 @@ would be a remote-code-execution channel.
 
 | Path | Contents |
 |---|---|
-| `cmd/artex/` | `main` entrypoint; flags, banner, self-update bootstrap, server start |
+| `cmd/brtex/` | `main` entrypoint; flags, banner, self-update bootstrap, server start |
 | `agent/` | Agent prompts and the agent-facing tool implementations; cancel/terminal reasons; compaction |
 | `server/` | HTTP routing, auth, SSE, Manager, Engine, per-feature API handlers |
 | `db/` | PostgreSQL store, `schema.sql`, dual-graph and all table access |
@@ -339,16 +339,16 @@ would be a remote-code-execution channel.
 ## 15. Configuration reference
 
 **Database** — `config.json` `{ "database": { host, port, user, password, dbname,
-sslmode } }`, or `ARTEX_PG_DSN=postgres://…`.
+sslmode } }`, or `BRTEX_PG_DSN=postgres://…`.
 
 **LLM** — `ANTHROPIC_API_KEY` / `OPENAI_API_KEY`, or configure in the UI.
-Optional: `ARTEX_LLM_PROVIDER`, `ARTEX_LLM_MODEL`, `ARTEX_LLM_BASE_URL`,
-`ARTEX_LLM_PROXY`.
+Optional: `BRTEX_LLM_PROVIDER`, `BRTEX_LLM_MODEL`, `BRTEX_LLM_BASE_URL`,
+`BRTEX_LLM_PROXY`.
 
 **Runtime flags** (passed through `start.sh`): `-addr :8787` (HTTP),
 `-proxy 127.0.0.1:8788` (traffic proxy, empty to disable), `-data <dir>`.
 
-**Notifications** — `ARTEX_NOTIFY_ALLOW_LOCAL=1` permits delivery to
+**Notifications** — `BRTEX_NOTIFY_ALLOW_LOCAL=1` permits delivery to
 loopback/link-local (e.g. a local SMTP relay).
 
 Workers-per-task and other operational settings are editable in System Settings.
@@ -359,7 +359,7 @@ Workers-per-task and other operational settings are editable in System Settings.
 
 ```bash
 ./dev.sh    # backend :8787 + traffic proxy :8788 + next dev :5173
-go test ./...                 # needs PostgreSQL (ARTEX_PG_DSN); DB tests skip without it
+go test ./...                 # needs PostgreSQL (BRTEX_PG_DSN); DB tests skip without it
 cd web && NEXT_PUBLIC_MOCK=1 npm run dev   # UI-only preview, no backend
 ```
 
@@ -373,7 +373,7 @@ timing issue, not a product fault; the test assertions themselves pass.
 
 ## 17. Fork notes
 
-This repository is the **`dmagyar/ARTEX`** English build:
+This repository is the **`dmagyar/BRTEX`** English build:
 
 - The UI and backend strings are translated to English. A runtime language toggle
   (`web/src/lib/i18n/`) can overlay the original Chinese using a bundled
@@ -382,12 +382,12 @@ This repository is the **`dmagyar/ARTEX`** English build:
   data, not shown as prose: the `[模型]` intercept-source sentinel, ICP-filing
   (`备案`) scope matchers, provider quota-error phrases, and the legacy
   chat-mention prefixes.
-- Identity is `dmagyar` throughout: the Go module path (`github.com/dmagyar/artex`),
-  the Docker image (`dmagyar/artex`), the self-update source (`dmagyar/ARTEX`),
+- Identity is `dmagyar` throughout: the Go module path (`github.com/dmagyar/brtex`),
+  the Docker image (`dmagyar/brtex`), the self-update source (`dmagyar/BRTEX`),
   and all repository URLs.
 
 ### The `norma` dependency
-ARTEX's agent capabilities come from the external **`norma`** Go SDK
+BRTEX's agent capabilities come from the external **`norma`** Go SDK
 (`agentcore`, `tool`, `permission`, `harness`, `memory`, `transcript`,
 `compaction`, `llm`). It is a separate, live third-party module and the one
 import path the build requires that is outside this repository's control; it is

@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dmagyar/artex/llmpool"
+	"github.com/dmagyar/brtex/llmpool"
 	"github.com/dmagyar/norma/harness"
 	"github.com/dmagyar/norma/llm"
 )

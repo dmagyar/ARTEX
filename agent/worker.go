@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dmagyar/artex/db"
-	"github.com/dmagyar/artex/intercept"
+	"github.com/dmagyar/brtex/db"
+	"github.com/dmagyar/brtex/intercept"
 	"github.com/dmagyar/norma/agentcore"
 	"github.com/dmagyar/norma/harness"
 	"github.com/dmagyar/norma/llm"
@@ -98,7 +98,7 @@ func WorkerSessionID(explorationID, intentID int64) string {
 	return fmt.Sprintf("exp%d-worker-i%d", explorationID, intentID)
 }
 
-const workerChatMarkerPrefix = "<!-- ARTEX_WORKER_CHAT:"
+const workerChatMarkerPrefix = "<!-- BRTEX_WORKER_CHAT:"
 
 func workerChatMarker(requestID string) string {
 	return workerChatMarkerPrefix + requestID + " -->"

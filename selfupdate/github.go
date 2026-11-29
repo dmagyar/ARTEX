@@ -13,7 +13,7 @@ import (
 // Repo is the release source. Hard-coded rather than a config item: a configurable update
 // source hands anyone who can edit the config a remote code execution channel, and a
 // pentest platform cannot afford to open that hole.
-const Repo = "dmagyar/ARTEX"
+const Repo = "dmagyar/BRTEX"
 
 // latestURL is GitHub's "latest stable release" endpoint. It skips prereleases and drafts
 // on its own.
@@ -99,7 +99,7 @@ func FetchLatest(ctx context.Context, c *http.Client) (*Release, error) {
 		return nil, err
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("User-Agent", "artex-selfupdate")
+	req.Header.Set("User-Agent", "brtex-selfupdate")
 
 	resp, err := c.Do(req)
 	if err != nil {
@@ -129,10 +129,10 @@ func FetchLatest(ctx context.Context, c *http.Client) (*Release, error) {
 }
 
 // AssetName returns the release package name for the current platform, kept consistent
-// with package_binary in build.sh: artex-<version>-<os>-<arch>.zip (version without the v
+// with package_binary in build.sh: brtex-<version>-<os>-<arch>.zip (version without the v
 // prefix).
 func AssetName(tag, goos, goarch string) string {
-	return fmt.Sprintf("artex-%s-%s-%s.zip", strings.TrimPrefix(tag, "v"), goos, goarch)
+	return fmt.Sprintf("brtex-%s-%s-%s.zip", strings.TrimPrefix(tag, "v"), goos, goarch)
 }
 
 // FindAsset looks up an asset in the Release by name.

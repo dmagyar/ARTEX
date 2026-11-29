@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dmagyar/artex/llmrec"
+	"github.com/dmagyar/brtex/llmrec"
 )
 
 // The transport is the only layer that still sees the wire bodies: norma builds

@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dmagyar/artex/notify"
+	"github.com/dmagyar/brtex/notify"
 )
 
 var (

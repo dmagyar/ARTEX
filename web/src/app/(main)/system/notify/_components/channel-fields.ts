@@ -108,7 +108,7 @@ export const CHANNEL_FIELDS: Record<string, FieldDef[]> = {
     },
     { key: "username", label: "Account", kind: "text" },
     { key: "password", label: "Password / Auth Code", kind: "password" },
-    { key: "from", label: "Sender", kind: "text", placeholder: "artex@example.com" },
+    { key: "from", label: "Sender", kind: "text", placeholder: "brtex@example.com" },
     { key: "to", label: "Recipient", kind: "list", help: "Separate multiple addresses with commas" },
     { key: "tls", label: "Implicit TLS", kind: "switch", help: "465 Port open; keep 587 closed (auto) STARTTLS)" },
   ],

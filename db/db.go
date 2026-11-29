@@ -1,4 +1,4 @@
-// Package db is the PostgreSQL data source for ARTEX (replacing the old single-file
+// Package db is the PostgreSQL data source for BRTEX (replacing the old single-file
 // SQLite graph). It opens the connection, applies the schema, and seeds the built-in
 // agents and the variable catalog.
 package db
@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dmagyar/artex/config"
+	"github.com/dmagyar/brtex/config"
 	"github.com/jackc/pgx/v5/pgconn"
 	_ "github.com/jackc/pgx/v5/stdlib" // pgx database/sql driver ("pgx")
 )
@@ -89,7 +89,7 @@ func coordinateWithSchemaMigration(tx *sql.Tx) error {
 }
 
 // DSN resolves the PostgreSQL connection string and reports where it came from.
-// Precedence: env ARTEX_PG_DSN > config file (config.json). There is no
+// Precedence: env BRTEX_PG_DSN > config file (config.json). There is no
 // built-in default — it errors if neither source is configured.
 func DSN() (dsn, source string, err error) {
 	return config.PostgresDSN()

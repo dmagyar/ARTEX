@@ -35,7 +35,7 @@ type ToolSeed struct {
 // Grep/Bash): every agent owns them unconditionally, so there is no "bind it to whom" trade-off, and most of their
 // documentation lives in Prompt() (this table only overrides Description(), which would give a misleading
 // half-coverage). Not seeded → no DB row → ToolResolve passes them through untouched, behaving exactly as before.
-// Only artex's own domain tools enter the table and become manageable.
+// Only brtex's own domain tools enter the table and become manageable.
 func builtinToolsByAgent() map[string][]actool.CoreTool {
 	ts := NewToolSet(nil, "")
 	return map[string][]actool.CoreTool{

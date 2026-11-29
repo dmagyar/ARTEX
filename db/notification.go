@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dmagyar/artex/notify"
+	"github.com/dmagyar/brtex/notify"
 )
 
 // This file is the channel-configuration and event layer for IM notifications. The

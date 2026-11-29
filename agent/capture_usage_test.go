@@ -6,7 +6,7 @@ import (
 	"iter"
 	"testing"
 
-	"github.com/dmagyar/artex/db"
+	"github.com/dmagyar/brtex/db"
 	"github.com/dmagyar/norma/agentcore"
 	"github.com/dmagyar/norma/llm"
 )

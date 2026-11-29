@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dmagyar/artex/db"
-	"github.com/dmagyar/artex/sidequestion"
+	"github.com/dmagyar/brtex/db"
+	"github.com/dmagyar/brtex/sidequestion"
 	"github.com/dmagyar/norma/llm"
 	"github.com/dmagyar/norma/transcript"
 )

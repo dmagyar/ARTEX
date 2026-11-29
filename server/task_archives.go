@@ -13,9 +13,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dmagyar/artex/agent"
-	pgdb "github.com/dmagyar/artex/db"
-	"github.com/dmagyar/artex/traffic"
+	"github.com/dmagyar/brtex/agent"
+	pgdb "github.com/dmagyar/brtex/db"
+	"github.com/dmagyar/brtex/traffic"
 )
 
 const taskArchivePollInterval = 2 * time.Second

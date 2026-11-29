@@ -69,7 +69,7 @@ export default function SetupPage() {
           <div className="absolute size-60 rounded-full border border-primary-foreground/15" />
           <div className="absolute size-40 rounded-full border border-primary-foreground/20" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.png" alt="ARTEX" width={160} height={160} className="relative brightness-0 invert" />
+          <img src="/logo.png" alt="BRTEX" width={160} height={160} className="relative brightness-0 invert" />
         </div>
       </div>
 
@@ -81,7 +81,7 @@ export default function SetupPage() {
             <p className="mx-auto max-w-xl text-muted-foreground">
               {unavailable
                 ? "The backend or database is temporarily unavailable. To avoid overwriting an existing password on this instance, setup has been temporarily disabled. Please retry once the service is restored."
-                : "First time using ARTEX: set a login password for your account (at least 8 characters)"}
+                : "First time using BRTEX: set a login password for your account (at least 8 characters)"}
             </p>
           </div>
           {unavailable ? (

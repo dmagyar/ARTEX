@@ -50,21 +50,21 @@ jobs:
           path: server/webui/dist
       - name: Build and package with build.sh
         env:
-          ARTEX_TARGET_OS: ${{ matrix.goos }}
-          ARTEX_TARGET_ARCH: ${{ matrix.goarch }}
-          ARTEX_BUILD_VERSION: ${{ github.ref_name }}
-          ARTEX_SKIP_FRONTEND: "1"
-          ARTEX_SKIP_NPM_CI: "1"
+          BRTEX_TARGET_OS: ${{ matrix.goos }}
+          BRTEX_TARGET_ARCH: ${{ matrix.goarch }}
+          BRTEX_BUILD_VERSION: ${{ github.ref_name }}
+          BRTEX_SKIP_FRONTEND: "1"
+          BRTEX_SKIP_NPM_CI: "1"
           # UPX's self-extracting ELF crashes on some Linux kernels, virtualization setups and security policies.
           # Releases use Go linker trimming and zip compression, prioritizing portability.
-          ARTEX_COMPRESS: "0"
-          ARTEX_PACKAGE: "1"
-          ARTEX_PACKAGE_DIR: dist
+          BRTEX_COMPRESS: "0"
+          BRTEX_PACKAGE: "1"
+          BRTEX_PACKAGE_DIR: dist
         run: |
-          ./build.sh --target "${ARTEX_TARGET_OS}/${ARTEX_TARGET_ARCH}"
+          ./build.sh --target "${BRTEX_TARGET_OS}/${BRTEX_TARGET_ARCH}"
       - name: Smoke test Linux amd64 binary
         if: matrix.goos == 'linux' && matrix.goarch == 'amd64'
-        run: dist/artex-linux-amd64/artex -h
+        run: dist/brtex-linux-amd64/brtex -h
       - uses: actions/upload-artifact@v4
         with:
           name: pkg-${{ matrix.goos }}-${{ matrix.goarch }}
@@ -74,7 +74,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: bin-linux-${{ matrix.goarch }}
-          path: dist/artex-linux-${{ matrix.goarch }}/artex
+          path: dist/brtex-linux-${{ matrix.goarch }}/brtex
 
   # ③ Collect all zips → create the GitHub Release
   release:
@@ -120,7 +120,7 @@ jobs:
       - uses: docker/metadata-action@v5
         id: meta
         with:
-          images: dmagyar/artex
+          images: dmagyar/brtex
           tags: |
             type=ref,event=tag
             type=raw,value=latest

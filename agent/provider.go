@@ -1,5 +1,5 @@
 // Package agent wires real LLM-driven planner and work agents (on top of the
-// agent-core SDK) to the dual SQLite graph. See docs/artex-architecture-design.md
+// agent-core SDK) to the dual SQLite graph. See docs/brtex-architecture-design.md
 // §4.3 (planner) and §4.4 (work agent).
 //
 // Provider configuration is read from the environment so the system runs with
@@ -20,7 +20,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dmagyar/artex/llmrec"
+	"github.com/dmagyar/brtex/llmrec"
 	"github.com/dmagyar/norma/agentcore"
 	"github.com/dmagyar/norma/compaction"
 	"github.com/dmagyar/norma/llm"
@@ -145,13 +145,13 @@ func compactionConfig(windowTokens int) *compaction.Config {
 
 // FromEnv resolves the LLM provider config:
 //
-//	ARTEX_LLM_PROVIDER = anthropic|openai (default: inferred from keys)
-//	ARTEX_LLM_MODEL    = model id        (default: per provider)
-//	ARTEX_LLM_BASE_URL = endpoint        (optional)
-//	ARTEX_LLM_PROXY    = proxy URL        (optional; http/https/socks5)
+//	BRTEX_LLM_PROVIDER = anthropic|openai (default: inferred from keys)
+//	BRTEX_LLM_MODEL    = model id        (default: per provider)
+//	BRTEX_LLM_BASE_URL = endpoint        (optional)
+//	BRTEX_LLM_PROXY    = proxy URL        (optional; http/https/socks5)
 //	ANTHROPIC_API_KEY / OPENAI_API_KEY         = credentials
 func FromEnv() (Config, bool) {
-	prov := os.Getenv("ARTEX_LLM_PROVIDER")
+	prov := os.Getenv("BRTEX_LLM_PROVIDER")
 	anthKey := os.Getenv("ANTHROPIC_API_KEY")
 	oaiKey := os.Getenv("OPENAI_API_KEY")
 
@@ -167,11 +167,11 @@ func FromEnv() (Config, bool) {
 	}
 
 	c := Config{
-		BaseURL: os.Getenv("ARTEX_LLM_BASE_URL"),
-		Model:   os.Getenv("ARTEX_LLM_MODEL"),
-		Proxy:   strings.TrimSpace(os.Getenv("ARTEX_LLM_PROXY")),
-		// Streaming by default; ARTEX_LLM_STREAM=false/0/off explicitly turns it off into non-streaming.
-		Stream: !isFalsy(os.Getenv("ARTEX_LLM_STREAM")),
+		BaseURL: os.Getenv("BRTEX_LLM_BASE_URL"),
+		Model:   os.Getenv("BRTEX_LLM_MODEL"),
+		Proxy:   strings.TrimSpace(os.Getenv("BRTEX_LLM_PROXY")),
+		// Streaming by default; BRTEX_LLM_STREAM=false/0/off explicitly turns it off into non-streaming.
+		Stream: !isFalsy(os.Getenv("BRTEX_LLM_STREAM")),
 	}
 	switch prov {
 	case "openai":

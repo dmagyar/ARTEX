@@ -1,23 +1,23 @@
 {
-  "_comment": "Copy this to config.json (or point the ARTEX_CONFIG environment variable at another path). This file only holds database and skill_dir; LLM and all other settings come from environment variables or in-app settings, not from here.",
+  "_comment": "Copy this to config.json (or point the BRTEX_CONFIG environment variable at another path). This file only holds database and skill_dir; LLM and all other settings come from environment variables or in-app settings, not from here.",
 
-  "_comment_database": "PostgreSQL connection. Precedence: the ARTEX_PG_DSN environment variable > the database block in this file. Pick one of two styles: (A) fill in the individual fields below; (B) fill only database.dsn with a complete connection string.",
+  "_comment_database": "PostgreSQL connection. Precedence: the BRTEX_PG_DSN environment variable > the database block in this file. Pick one of two styles: (A) fill in the individual fields below; (B) fill only database.dsn with a complete connection string.",
   "database": {
     "host": "127.0.0.1",
     "port": 5433,
-    "user": "artex",
+    "user": "brtex",
     "password": "",
-    "dbname": "artex",
+    "dbname": "brtex",
     "sslmode": "disable"
   },
 
   "_comment_database_dsn": "Style (B): delete the database block above and use a full DSN instead. When dsn is non-empty, the individual fields are ignored.",
   "_example_database_dsn": {
     "database": {
-      "dsn": "postgres://user:pass@db.example.com:5432/artex?sslmode=require"
+      "dsn": "postgres://user:pass@db.example.com:5432/brtex?sslmode=require"
     }
   },
 
-  "_comment_skill_dir": "Skill root directory (one skill per subdirectory, each containing a SKILL.md). Precedence: the ARTEX_SKILL_DIR environment variable > this field > the default (a skills/ directory next to the executable). Leave it empty or delete this field to use the default. Relative paths are resolved against the current working directory.",
-  "skill_dir": "/opt/artex/skills"
+  "_comment_skill_dir": "Skill root directory (one skill per subdirectory, each containing a SKILL.md). Precedence: the BRTEX_SKILL_DIR environment variable > this field > the default (a skills/ directory next to the executable). Leave it empty or delete this field to use the default. Relative paths are resolved against the current working directory.",
+  "skill_dir": "/opt/brtex/skills"
 }

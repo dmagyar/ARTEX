@@ -29,7 +29,7 @@ Significant changes to this project are documented in this file, in a format bas
 
 - **Fixed a mask bypass via "change the target address, keep the credentials" (severe)**: config merging preserved the stored value for any key "not mentioned", so changing only the address while saying nothing about the credentials let the server send the stored real credentials to an arbitrary address, entirely silently. Now, once the target address changes, every credential field must explicitly state its intent — give a new value, or explicitly leave it empty to mean no longer needed.
 - **Fixed markdown-style channels doing zero escaping of untrusted content**: finding titles and summaries come from model output and asset URLs come from scan results; a crafted title would render as a clickable external link in DingTalk / WeCom / Feishu, and image syntax would be fetched by the client at render time, leaking the reader's IP. We now uniformly do single-line flattening + markdown metacharacter escaping, and the escaping happens at each channel's render exit rather than in a shared title function.
-- **Fixed the SSRF surface of delivery addresses**: previously loopback, internal, and cloud-metadata addresses were all deliverable, and the first 200 bytes of the failure response body went into `last_error` and were echoed by the delivery history — a semi-blind read primitive. Defense is now placed at the **dial** stage, covering DNS rebinding, and cross-host redirects are rejected; loopback and link-local addresses require explicitly setting `ARTEX_NOTIFY_ALLOW_LOCAL=1`, while RFC1918 private networks are still allowed (internal self-hosted SMTP relays are common).
+- **Fixed the SSRF surface of delivery addresses**: previously loopback, internal, and cloud-metadata addresses were all deliverable, and the first 200 bytes of the failure response body went into `last_error` and were echoed by the delivery history — a semi-blind read primitive. Defense is now placed at the **dial** stage, covering DNS rebinding, and cross-host redirects are rejected; loopback and link-local addresses require explicitly setting `BRTEX_NOTIFY_ALLOW_LOCAL=1`, while RFC1918 private networks are still allowed (internal self-hosted SMTP relays are common).
 - **Fixed push credentials leaking via error messages**: DingTalk's `access_token`, WeCom's `key`, and Telegram's bot token are all in the URL, and on a delivery failure the full URL flowed into four places — `last_error`, the delivery history, server logs, and front-end toasts. They are now uniformly redacted, keeping only `scheme://host` and the underlying reason.
 - **Fixed a digest message being truncated and then the whole batch marked delivered, causing silent loss**: dropped findings were neither in the message nor in the failed list, yet the delivery history showed success. Batching is now done **per whole item** — only those that actually fit into this message are marked, the rest return to the queue to continue in the next message without consuming a retry, and the message header also states how many will continue in the next message.
 - **Fixed a typo in the minimum-severity threshold silently disabling the filter**: when `min_severity` is mistyped as something like `hgih`, the unknown level's ordinal is 0, the check degrades to always-true, and the user thinks they only receive high-severity while every finding actually floods into the group. Values are now validated on the write path and the allowed values are listed.
@@ -392,13 +392,13 @@ Significant changes to this project are documented in this file, in a format bas
 #### Added
 
 - **One-click page update** supported: the system config page added a "version and update" card, and the top bar lights up a hint when a new version exists. The flow is download the release package → verify `SHA256SUMS` → smoke test → stage → exit and let the supervisor script relaunch to complete the swap, with the page auto-refreshing.
-- New supervisor launch scripts `start.sh` / `start.bat` as the official startup entry (already bundled in the release packages and Docker image; `install.sh` unchanged), relaunching based on the exit code, and forwarding SIGTERM to artex. Verification and swapping logic is all in Go, keeping the scripts dead simple.
+- New supervisor launch scripts `start.sh` / `start.bat` as the official startup entry (already bundled in the release packages and Docker image; `install.sh` unchanged), relaunching based on the exit code, and forwarding SIGTERM to brtex. Verification and swapping logic is all in Go, keeping the scripts dead simple.
 - Automatic fallback on failure: if verification or the smoke test fails it's discarded and the current version keeps running; if the new version fails to start 3 times in a row it rolls back to the previous version. There's also a manual rollback on the settings page (note the database schema does not roll back).
 - Updates accept only GitHub domains and force HTTPS, with the release source not configurable; one-click update is disabled in dev builds. GitHub query results are cached 30 minutes, so the top-bar hint doesn't exhaust the API quota.
 
 #### Known limitations
 
-- Under Docker only the program is swapped, not the image: the toolchain doesn't upgrade along with it, and recreating the container reverts to the image's bundled version — use `docker compose pull artex` when needed.
+- Under Docker only the program is swapped, not the image: the toolchain doesn't upgrade along with it, and recreating the container reverts to the image's bundled version — use `docker compose pull brtex` when needed.
 - `skills/` in the release package isn't synced, so new built-in skills added by a new version don't take effect automatically.
 - Updating is a restart, which interrupts running tasks.
 
@@ -612,7 +612,7 @@ Significant changes to this project are documented in this file, in a format bas
 
 #### Added
 
-- Added `reset-password.sh` to reset the admin's (username fixed as `ARTEX`) password: supports the local / docker deployments, with connection info specifiable explicitly or auto-read from `--dsn`/`$ARTEX_PG_DSN`/`config.json`; it generates a backend-login-compatible bcrypt hash in-database with `pgcrypto` and writes it back to `settings.auth.password_hash`, with no service restart needed after reset. The password is passed via an environment variable, never entering the process argv, and is escaped to prevent injection.
+- Added `reset-password.sh` to reset the admin's (username fixed as `BRTEX`) password: supports the local / docker deployments, with connection info specifiable explicitly or auto-read from `--dsn`/`$BRTEX_PG_DSN`/`config.json`; it generates a backend-login-compatible bcrypt hash in-database with `pgcrypto` and writes it back to `settings.auth.password_hash`, with no service restart needed after reset. The password is passed via an environment variable, never entering the process argv, and is escaped to prevent injection.
 
 ### Contributors
 
@@ -706,7 +706,7 @@ Significant changes to this project are documented in this file, in a format bas
 - The LLM config page changed to a config-card list with a right drawer for editing, providing Pool polling order, priority, exclusions, health status, and recovery actions.
 - Config-chain-exhaustion info supports wrapping on narrow screens; the current model changed from a conversation-list icon to a text label next to the current-conversation title plus a full Tooltip.
 - The order in which the in-task roles resolve LLM adjusted to "Agent binding → task config chain → global": roles explicitly bound to a model always run on that model, and unbound roles only fall to the task chain, which only falls to global when empty.
-- An empty egress proxy now means direct connection, no longer falling back to the `HTTP_PROXY`/`HTTPS_PROXY` environment variables (an explicit `ARTEX_LLM_PROXY` is unaffected); the proxy input supports `socks5://user:pass@host:port` with account and password.
+- An empty egress proxy now means direct connection, no longer falling back to the `HTTP_PROXY`/`HTTPS_PROXY` environment variables (an explicit `BRTEX_LLM_PROXY` is unaffected); the proxy input supports `socks5://user:pass@host:port` with account and password.
 
 #### Fixed
 
@@ -856,13 +856,13 @@ Significant changes to this project are documented in this file, in a format bas
 
 - [@neouks](https://github.com/neouks)
 
-[Unreleased]: https://github.com/dmagyar/ARTEX/compare/v0.3.10...HEAD
-[0.3.10]: https://github.com/dmagyar/ARTEX/compare/v0.3.9...v0.3.10
-[0.3.9]: https://github.com/dmagyar/ARTEX/compare/v0.3.8...v0.3.9
-[0.3.8]: https://github.com/dmagyar/ARTEX/compare/v0.3.7...v0.3.8
-[0.3.7]: https://github.com/dmagyar/ARTEX/compare/v0.3.6...v0.3.7
-[0.3.6]: https://github.com/dmagyar/ARTEX/compare/v0.3.5...v0.3.6
-[0.3.5]: https://github.com/dmagyar/ARTEX/compare/v0.3.4...v0.3.5
-[0.3.4]: https://github.com/dmagyar/ARTEX/compare/v0.3.3...v0.3.4
-[0.3.3]: https://github.com/dmagyar/ARTEX/compare/v0.3.2...v0.3.2
-[0.3.2]: https://github.com/dmagyar/ARTEX/compare/v0.3.1...v0.3.2
+[Unreleased]: https://github.com/dmagyar/BRTEX/compare/v0.3.10...HEAD
+[0.3.10]: https://github.com/dmagyar/BRTEX/compare/v0.3.9...v0.3.10
+[0.3.9]: https://github.com/dmagyar/BRTEX/compare/v0.3.8...v0.3.9
+[0.3.8]: https://github.com/dmagyar/BRTEX/compare/v0.3.7...v0.3.8
+[0.3.7]: https://github.com/dmagyar/BRTEX/compare/v0.3.6...v0.3.7
+[0.3.6]: https://github.com/dmagyar/BRTEX/compare/v0.3.5...v0.3.6
+[0.3.5]: https://github.com/dmagyar/BRTEX/compare/v0.3.4...v0.3.5
+[0.3.4]: https://github.com/dmagyar/BRTEX/compare/v0.3.3...v0.3.4
+[0.3.3]: https://github.com/dmagyar/BRTEX/compare/v0.3.2...v0.3.2
+[0.3.2]: https://github.com/dmagyar/BRTEX/compare/v0.3.1...v0.3.2

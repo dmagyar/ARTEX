@@ -19,24 +19,24 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dmagyar/artex/agent"
-	"github.com/dmagyar/artex/db"
-	"github.com/dmagyar/artex/intercept"
-	"github.com/dmagyar/artex/llmpool"
-	"github.com/dmagyar/artex/llmrec"
-	"github.com/dmagyar/artex/report"
-	"github.com/dmagyar/artex/traffic"
+	"github.com/dmagyar/brtex/agent"
+	"github.com/dmagyar/brtex/db"
+	"github.com/dmagyar/brtex/intercept"
+	"github.com/dmagyar/brtex/llmpool"
+	"github.com/dmagyar/brtex/llmrec"
+	"github.com/dmagyar/brtex/report"
+	"github.com/dmagyar/brtex/traffic"
 	"github.com/dmagyar/norma/llm"
 	actool "github.com/dmagyar/norma/tool"
 	"github.com/dmagyar/norma/transcript"
 )
 
-// BuildVersion is the backend application version, injected from cmd/artex at
+// BuildVersion is the backend application version, injected from cmd/brtex at
 // startup (which in turn gets it from -ldflags "-X main.version=<tag>").
 // Defaults to "dev" for local builds. Exposed to the frontend via GET /api/health.
 var BuildVersion = "dev"
 
-// Server exposes the ARTEX backend over a JSON HTTP API for the shadcn/ui
+// Server exposes the BRTEX backend over a JSON HTTP API for the shadcn/ui
 // frontend.
 type Server struct {
 	m      *Manager
@@ -952,7 +952,7 @@ func (s *Server) Handler() http.Handler {
 // --- handlers ---
 
 func (s *Server) health(w http.ResponseWriter, r *http.Request) {
-	writeJSON(w, 200, map[string]any{"ok": true, "service": "artex", "version": BuildVersion})
+	writeJSON(w, 200, map[string]any{"ok": true, "service": "brtex", "version": BuildVersion})
 }
 
 func (s *Server) stats(w http.ResponseWriter, r *http.Request) {
@@ -2145,7 +2145,7 @@ func (s *Server) findingsExport(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	stage, err := os.MkdirTemp("", "artex-finding-export-")
+	stage, err := os.MkdirTemp("", "brtex-finding-export-")
 	if err != nil {
 		writeErr(w, 500, err.Error())
 		return

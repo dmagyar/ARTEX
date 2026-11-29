@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ARTEX install script: (1) all-Docker  (2) build-and-run locally
+# BRTEX install script: (1) all-Docker  (2) build-and-run locally
 set -euo pipefail
 cd "$(cd "$(dirname "$0")" && pwd)"
 
@@ -49,7 +49,7 @@ install_docker(){
   docker compose pull || true
   docker compose up -d
   ok "Started → http://localhost:8787"
-  info "View logs: docker compose logs -f artex"
+  info "View logs: docker compose logs -f brtex"
 }
 
 # ── (2) build-and-run locally ─────────────────────────────────
@@ -61,16 +61,16 @@ install_local(){
     2)
       ensure_docker
       local pw; pw="$(ask 'Postgres password (Enter for random)' "$(rand)")"
-      docker run -d --name artex-pg -p 5432:5432 \
-        -e POSTGRES_USER=artex -e POSTGRES_PASSWORD="$pw" -e POSTGRES_DB=artex \
-        -v artex-pg:/var/lib/postgresql/data postgres:16-alpine
-      DB_HOST=127.0.0.1 DB_PORT=5432 DB_USER=artex DB_PASS="$pw" DB_NAME=artex DB_SSL=disable ;;
+      docker run -d --name brtex-pg -p 5432:5432 \
+        -e POSTGRES_USER=brtex -e POSTGRES_PASSWORD="$pw" -e POSTGRES_DB=brtex \
+        -v brtex-pg:/var/lib/postgresql/data postgres:16-alpine
+      DB_HOST=127.0.0.1 DB_PORT=5432 DB_USER=brtex DB_PASS="$pw" DB_NAME=brtex DB_SSL=disable ;;
     *)
       DB_HOST="$(ask 'Database host' 127.0.0.1)"
       DB_PORT="$(ask 'Port' 5432)"
-      DB_USER="$(ask 'User' artex)"
+      DB_USER="$(ask 'User' brtex)"
       DB_PASS="$(ask 'Password' '')"
-      DB_NAME="$(ask 'Database name' artex)"
+      DB_NAME="$(ask 'Database name' brtex)"
       DB_SSL="$(ask 'sslmode (disable/require)' disable)" ;;
   esac
 
@@ -99,19 +99,19 @@ JSON
     ( cd web && npm ci && npm run build:static )
     rm -rf server/webui/dist && cp -r web/out server/webui/dist
     info "Compiling the single embedded binary…"
-    CGO_ENABLED=0 go build -tags embedui -trimpath -o artex ./cmd/artex
+    CGO_ENABLED=0 go build -tags embedui -trimpath -o brtex ./cmd/brtex
   else
     warn "npm not found: will build a backend **without the embedded frontend** (the frontend needs `npm run dev` run separately)"
-    CGO_ENABLED=0 go build -o artex ./cmd/artex
+    CGO_ENABLED=0 go build -o brtex ./cmd/brtex
   fi
-  ok "Build complete → ./artex"
+  ok "Build complete → ./brtex"
 
   info "Starting… (Ctrl-C to exit)"
-  ./artex
+  ./brtex
 }
 
 echo "=============================="
-echo "  ARTEX install"
+echo "  BRTEX install"
 echo "  1) All-Docker install"
 echo "  2) Local run (go build)"
 echo "=============================="

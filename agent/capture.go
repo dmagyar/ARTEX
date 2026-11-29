@@ -6,9 +6,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/dmagyar/artex/db"
-	"github.com/dmagyar/artex/intercept"
-	"github.com/dmagyar/artex/sidequestion"
+	"github.com/dmagyar/brtex/db"
+	"github.com/dmagyar/brtex/intercept"
+	"github.com/dmagyar/brtex/sidequestion"
 	"github.com/dmagyar/norma/agentcore"
 	"github.com/dmagyar/norma/harness"
 	"github.com/dmagyar/norma/llm"

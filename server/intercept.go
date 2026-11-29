@@ -11,10 +11,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dmagyar/artex/db"
-	"github.com/dmagyar/artex/guard"
-	"github.com/dmagyar/artex/intercept"
-	"github.com/dmagyar/artex/llmrec"
+	"github.com/dmagyar/brtex/db"
+	"github.com/dmagyar/brtex/guard"
+	"github.com/dmagyar/brtex/intercept"
+	"github.com/dmagyar/brtex/llmrec"
 	"github.com/dmagyar/norma/llm"
 )
 

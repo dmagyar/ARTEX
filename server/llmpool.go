@@ -4,9 +4,9 @@ import (
 	"log"
 	"time"
 
-	"github.com/dmagyar/artex/agent"
-	"github.com/dmagyar/artex/db"
-	"github.com/dmagyar/artex/llmpool"
+	"github.com/dmagyar/brtex/agent"
+	"github.com/dmagyar/brtex/db"
+	"github.com/dmagyar/brtex/llmpool"
 	"github.com/dmagyar/norma/llm"
 )
 

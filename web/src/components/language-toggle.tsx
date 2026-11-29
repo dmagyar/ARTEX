@@ -28,7 +28,7 @@ export function LanguageToggle({ className }: LanguageToggleProps) {
     // Write directly to localStorage in the shape expected by zustand persist
     const storageValue = JSON.stringify({ state: { locale: target }, version: 0 });
     try {
-      window.localStorage.setItem("artex-locale", storageValue);
+      window.localStorage.setItem("brtex-locale", storageValue);
     } catch (_e) {
       // ignore storage errors (e.g., in non-browser env)
     }

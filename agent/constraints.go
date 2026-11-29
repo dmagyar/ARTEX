@@ -3,7 +3,7 @@ package agent
 import (
 	"strings"
 
-	"github.com/dmagyar/artex/db"
+	"github.com/dmagyar/brtex/db"
 )
 
 // constraintBlock renders this task's operation constraints (task_constraints) as a

@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dmagyar/artex/db"
+	"github.com/dmagyar/brtex/db"
 	acperm "github.com/dmagyar/norma/permission"
 	actool "github.com/dmagyar/norma/tool"
 )

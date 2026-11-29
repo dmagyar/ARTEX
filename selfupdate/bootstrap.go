@@ -17,10 +17,10 @@ import (
 // smokeEnv makes the child process started by the smoke test skip Bootstrap outright.
 //
 // Strictly speaking nothing would break without it: the child's os.Executable() is
-// artex.new, so every path derived from it carries the .new prefix and never reaches the
+// brtex.new, so every path derived from it carries the .new prefix and never reaches the
 // real upgrade files. But leaning on that coincidence is fragile — an explicit short
 // circuit is obvious at a glance, and it saves the child one pointless disk probe.
-const smokeEnv = "ARTEX_SELFUPDATE_SMOKE"
+const smokeEnv = "BRTEX_SELFUPDATE_SMOKE"
 
 // Action is the instruction Bootstrap hands to main.
 type Action int
@@ -46,7 +46,7 @@ type State struct {
 //
 // Three situations:
 //
-//	① a staged artex.new exists → verify + smoke; pass and we swap in and ask for a restart, fail and we discard it and keep running the old version
+//	① a staged brtex.new exists → verify + smoke; pass and we swap in and ask for a restart, fail and we discard it and keep running the old version
 //	② only the marker file is left → the swap just happened, so count one attempt; enough consecutive failures and we roll back
 //	③ nothing at all → normal startup
 func Bootstrap() (Action, State) {

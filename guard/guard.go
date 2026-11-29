@@ -14,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dmagyar/artex/intercept"
+	"github.com/dmagyar/brtex/intercept"
 	"github.com/dmagyar/norma/hook"
 )
 
@@ -124,7 +124,7 @@ func (g *Guard) applyIntercept(ctx context.Context, ev hook.Event) hook.Result {
 	return hook.Result{}
 }
 
-// systemBlockMessage frames an intercept block as an ARTEX platform-governance
+// systemBlockMessage frames an intercept block as an BRTEX platform-governance
 // decision so the agent does not mistake it for a target-side defense.
 //
 // The bare reasons ("executing this tool is forbidden" / "user denied") read
@@ -138,7 +138,7 @@ func (g *Guard) applyIntercept(ctx context.Context, ev hook.Event) hook.Result {
 // Audit/history rows keep the raw reason (see Interceptor.Log); only the
 // model-facing tool_result carries this framing.
 func systemBlockMessage(reason string) string {
-	return "[ARTEX platform control · non-target defense] This call was intercepted by the platform." +
+	return "[BRTEX platform control · non-target defense] This call was intercepted by the platform." +
 		"Reason:" + reason + ". This operation is forbidden."
 }
 

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dmagyar/artex/db"
+	"github.com/dmagyar/brtex/db"
 )
 
 // Input bundles what the report needs.

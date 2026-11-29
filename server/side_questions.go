@@ -15,10 +15,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dmagyar/artex/agent"
-	"github.com/dmagyar/artex/db"
-	"github.com/dmagyar/artex/llmrec"
-	"github.com/dmagyar/artex/sidequestion"
+	"github.com/dmagyar/brtex/agent"
+	"github.com/dmagyar/brtex/db"
+	"github.com/dmagyar/brtex/llmrec"
+	"github.com/dmagyar/brtex/sidequestion"
 	"github.com/dmagyar/norma/llm"
 	"github.com/dmagyar/norma/transcript"
 )
@@ -52,7 +52,7 @@ func bindSideProvider(p llm.Provider, cfg agent.Config, id int64, name string) l
 
 func (s *Server) initSideQuestions() {
 	s.side = &sideQuestionState{pending: map[string]sidequestion.Snapshot{}, latest: map[string]sidequestion.Snapshot{}, seen: map[string][2]int64{}, runs: map[string]sideRun{}, done: make(chan struct{})}
-	if n, err := strconv.Atoi(os.Getenv("ARTEX_BTW_MAX_OUTPUT_TOKENS")); err == nil && n >= 256 && n <= 32768 {
+	if n, err := strconv.Atoi(os.Getenv("BRTEX_BTW_MAX_OUTPUT_TOKENS")); err == nil && n >= 256 && n <= 32768 {
 		s.side.outputTokens = n
 	}
 	if s.m.pg == nil {

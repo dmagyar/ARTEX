@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dmagyar/artex/db"
-	"github.com/dmagyar/artex/notify"
+	"github.com/dmagyar/brtex/db"
+	"github.com/dmagyar/brtex/notify"
 )
 
 // Global settings keys (stored in the settings key/value table, so no new table is needed).
@@ -19,7 +19,7 @@ const (
 	// — the real precondition is "is a channel configured".
 	settingNotifyEnabled = "notify_enabled"
 	// settingNotifyPublicBaseURL is the external address used to build the finding-detail
-	// read-back link (e.g. https://artex.example.com). Left empty, messages carry no link button.
+	// read-back link (e.g. https://brtex.example.com). Left empty, messages carry no link button.
 	// The project had no reusable external-address setting, so this adds one.
 	settingNotifyPublicBaseURL = "notify_public_base_url"
 	// settingNotifyDigestMinutes is the digest-mode period (minutes).

@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dmagyar/artex/notify"
+	"github.com/dmagyar/brtex/notify"
 )
 
 // The cases in this file all connect to a real PostgreSQL (skipped when there is none).

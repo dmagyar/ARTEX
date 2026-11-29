@@ -15,9 +15,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dmagyar/artex/agent"
-	"github.com/dmagyar/artex/db"
-	"github.com/dmagyar/artex/traffic"
+	"github.com/dmagyar/brtex/agent"
+	"github.com/dmagyar/brtex/db"
+	"github.com/dmagyar/brtex/traffic"
 )
 
 func trafficEvidenceServer(t *testing.T) (*Server, *db.RecordedFinding, func(string, string, string) *httptest.ResponseRecorder) {

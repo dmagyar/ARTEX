@@ -7,7 +7,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/dmagyar/artex/sidequestion"
+	"github.com/dmagyar/brtex/sidequestion"
 	"github.com/google/uuid"
 )
 

@@ -12,9 +12,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dmagyar/artex/agent"
-	"github.com/dmagyar/artex/db"
-	"github.com/dmagyar/artex/llmrec"
+	"github.com/dmagyar/brtex/agent"
+	"github.com/dmagyar/brtex/db"
+	"github.com/dmagyar/brtex/llmrec"
 	"github.com/dmagyar/norma/llm"
 	"github.com/dmagyar/norma/transcript"
 )

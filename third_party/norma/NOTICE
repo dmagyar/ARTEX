@@ -1,8 +1,8 @@
-norma is maintained as an in-repo component of ARTEX.
+norma is maintained as an in-repo component of BRTEX.
 
 Its module path is github.com/dmagyar/norma and it is resolved locally
 (see the `replace` directive in the repository's top-level go.mod), so the
 build never fetches it over the network.
 
-This directory is part of the ARTEX project and is governed by the
+This directory is part of the BRTEX project and is governed by the
 repository's top-level LICENSE (GNU Affero General Public License v3.0).

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dmagyar/artex/db"
+	"github.com/dmagyar/brtex/db"
 )
 
 // Scheduler drives P3 triggers: on each tick it fires due interval triggers and

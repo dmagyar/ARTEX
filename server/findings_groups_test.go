@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dmagyar/artex/db"
+	"github.com/dmagyar/brtex/db"
 )
 
 func TestFindingPaginationParam(t *testing.T) {

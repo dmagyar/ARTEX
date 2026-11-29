@@ -16,8 +16,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dmagyar/artex/db"
-	"github.com/dmagyar/artex/traffic"
+	"github.com/dmagyar/brtex/db"
+	"github.com/dmagyar/brtex/traffic"
 )
 
 type Store struct {

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dmagyar/artex/llmrec"
+	"github.com/dmagyar/brtex/llmrec"
 	"github.com/dmagyar/norma/llm"
 )
 

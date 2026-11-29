@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/dmagyar/artex/db"
+	"github.com/dmagyar/brtex/db"
 	"github.com/dmagyar/norma/agentcore"
 	"github.com/dmagyar/norma/llm"
 	acperm "github.com/dmagyar/norma/permission"

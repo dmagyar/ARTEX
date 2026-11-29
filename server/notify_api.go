@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dmagyar/artex/db"
-	"github.com/dmagyar/artex/notify"
+	"github.com/dmagyar/brtex/db"
+	"github.com/dmagyar/brtex/notify"
 )
 
 // This file is the HTTP interface for the notification feature. Every route hangs behind
@@ -457,8 +457,8 @@ func notifyTestMessage(baseURL string) notify.Message {
 			Name:      "Test message · channel configuration is working",
 			VulnClass: "Connectivity test",
 			Severity:  "low",
-			Summary:   "This is a test message from an ARTEX push channel; receiving it means the channel is configured correctly.",
-			Assets:    []string{"artex.example.com"},
+			Summary:   "This is a test message from an BRTEX push channel; receiving it means the channel is configured correctly.",
+			Assets:    []string{"brtex.example.com"},
 			DetailURL: baseURL,
 		}},
 		HomeURL: baseURL,

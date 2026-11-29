@@ -3,7 +3,7 @@ package agent
 import (
 	"context"
 
-	"github.com/dmagyar/artex/db"
+	"github.com/dmagyar/brtex/db"
 )
 
 // FindingRecorder is injected by the host; agents never synthesize or copy
